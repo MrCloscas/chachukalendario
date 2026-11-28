@@ -130,9 +130,40 @@ h1 em{font-style:italic;font-weight:600;color:var(--green)}
 #m-body{display:grid;gap:14px}
 .media{border-radius:18px;overflow:hidden;background:#efe6d8;box-shadow:0 14px 30px -18px rgba(43,27,21,.6)}
 .media img,.media video{display:block;width:100%;height:auto;max-height:70dvh;object-fit:contain;background:#efe6d8}
-.audio-box{border-radius:18px;padding:20px 18px;background:rgba(198,47,60,.07);text-align:center}
-.audio-box svg{width:38px;height:38px;color:var(--red);margin-bottom:10px}
-.audio-box audio{width:100%}
+.player{border-radius:22px;padding:20px 18px 16px;color:#fff;
+  background:radial-gradient(120% 90% at 0% 0%, #e0606b, transparent 60%), linear-gradient(150deg,#c62f3c,#8f1f2b);
+  box-shadow:0 18px 34px -18px rgba(143,31,43,.8)}
+.player.off{filter:saturate(.6);opacity:.85}
+.p-top{display:flex;align-items:center;gap:14px}
+.p-play{flex:none;width:62px;height:62px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;
+  background:var(--paper);color:var(--red);box-shadow:0 8px 18px -8px rgba(0,0,0,.45);transition:transform .15s ease}
+.p-play:active{transform:scale(.93)}
+.p-play:disabled{cursor:default;opacity:.7}
+.p-play svg{width:26px;height:26px}
+.p-info{min-width:0}
+.p-info b{display:block;font-family:var(--display);font-size:1.15rem;line-height:1.2}
+.p-info span{font-size:.85rem;opacity:.85}
+.p-wave{display:flex;align-items:center;gap:3px;height:54px;margin:16px 0 8px;cursor:pointer;touch-action:none}
+.p-wave i{flex:1;min-width:2px;border-radius:3px;background:rgba(255,255,255,.35);transition:background .15s}
+.p-wave i.on{background:var(--paper)}
+.player.playing .p-wave i.on:last-of-type{animation:none}
+.p-time{display:flex;justify-content:space-between;font-size:.8rem;opacity:.85;font-variant-numeric:tabular-nums}
+.p-wave:focus-visible,.p-play:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.song{border-radius:22px;padding:18px;display:grid;gap:16px;color:#fff;
+  background:radial-gradient(110% 80% at 100% 0%, #3f9a72, transparent 60%), linear-gradient(160deg,#1f6b4a,#134531);
+  box-shadow:0 18px 34px -18px rgba(19,69,49,.9)}
+.song-top{display:flex;align-items:center;gap:16px}
+.vinyl{flex:none;width:92px;height:92px;border-radius:50%;position:relative;
+  background:radial-gradient(circle,#c62f3c 0 17%,#1a1a1a 18% 20%,#222 21% 100%);
+  box-shadow:0 10px 22px -10px rgba(0,0,0,.7);animation:spin 6s linear infinite}
+.vinyl::before{content:"";position:absolute;inset:8%;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.06) 0 1px,transparent 1px 4px)}
+.vinyl::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:var(--paper)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.song-info{min-width:0}
+.song-info small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.song-info b{display:block;margin-top:4px;font-family:var(--display);font-size:1.35rem;line-height:1.15}
+.song-info span{opacity:.85}
+.song .link{background:var(--paper);color:var(--green-deep)}
 .link{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 18px;border-radius:16px;
   background:var(--red);color:#fff;font-weight:700;text-decoration:none;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
 .link svg{width:20px;height:20px}
@@ -169,6 +200,10 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
     <symbol id="i-enlace" viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L12 5.6M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-regalo" viewBox="0 0 24 24"><rect x="3.5" y="9" width="17" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2.5 9h19M12 9v11M12 9c-1.5-4-6-5-6-2s4 2 6 2zm0 0c1.5-4 6-5 6-2s-4 2-6 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.5 6 .8-4.4 4.2 1.1 6-5.3-2.9-5.3 2.9 1.1-6L3.4 9.8l6-.8z" fill="currentColor"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-cancion" viewBox="0 0 24 24"><path d="M9 18V6l11-2v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.5" cy="16" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-pista" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
@@ -215,12 +250,17 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
    video:        'videos/dia-05.mp4'
    enlace:       'https://...'
    textoEnlace:  texto del botón del enlace
+   cancion:      {nombre, artista, url}  tarjeta de canción con botón a Spotify
+   audioPendiente: true  enseña el reproductor a la espera del archivo
+   etiqueta:     ['pista','Una pista']  para cambiar la etiqueta e icono del día
    Si un día está vacío, Eva ve "tu sorpresa de hoy está de camino".
    ============================================================ */
 const ANIO = 2026;
 const CONTENIDO = {
    1:{titulo:'Empezamos por el principio ❤️', imagen:'fotos/dia-01.gif'},
-   2:{}, 3:{}, 4:{}, 5:{}, 6:{}, 7:{}, 8:{},
+   2:{titulo:'Pista…', mensaje:'Las tres reinas de la Chachuka house guardan un regalo', etiqueta:['pista','Una pista']},
+   3:{titulo:'Buenos días princesa', audioPendiente:true},
+   4:{titulo:'Primer himno de los gordis', cancion:{nombre:'Qué electricidad', artista:'Carlos Sadness', url:'https://open.spotify.com/search/Qu%C3%A9%20electricidad%20Carlos%20Sadness'}}, 5:{}, 6:{}, 7:{}, 8:{},
    9:{},10:{},11:{},12:{},13:{},14:{},15:{},16:{},
   17:{},18:{},19:{},20:{},21:{},22:{},23:{},
   24:{titulo:'Feliz Navidad'}
@@ -228,6 +268,9 @@ const CONTENIDO = {
 
 /* Tipo del día según lo que tenga, para el icono y la etiqueta */
 function tipoDe(c){
+  if (c.etiqueta) return c.etiqueta;
+  if (c.cancion) return ['cancion', 'Una canción'];
+  if (c.audioPendiente) return ['audio', 'Un audio'];
   if (c.video) return ['video', 'Un vídeo'];
   if (c.audio) return ['audio', 'Un audio'];
   if (c.imagen) return ['foto', 'Una foto'];
@@ -235,7 +278,7 @@ function tipoDe(c){
   if (c.mensaje) return ['carta', 'Una carta'];
   return ['regalo', 'Sorpresa'];
 }
-const TITULOS = {video:'Dale al play', audio:'Escucha esto', foto:'Tú y yo', enlace:'Tu regalo de hoy', carta:'Una carta para ti', regalo:'Tu sorpresa de hoy'};
+const TITULOS = {cancion:'Una canción para ti', pista:'Pista…', video:'Dale al play', audio:'Escucha esto', foto:'Tú y yo', enlace:'Tu regalo de hoy', carta:'Una carta para ti', regalo:'Tu sorpresa de hoy'};
 
 /* ============================================================
    FECHAS (según el reloj del móvil de quien lo abre)
@@ -387,6 +430,48 @@ function svgIcon(n){
   return w.firstChild;
 }
 
+function fmt(t){ if (!isFinite(t)) return '0:00'; t = Math.floor(t); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); }
+function reproductor(src, d){
+  const box = el('div', 'player' + (src ? '' : ' off'));
+  const top = el('div', 'p-top');
+  const btn = el('button', 'p-play'); btn.type = 'button'; btn.setAttribute('aria-label', 'Reproducir');
+  btn.appendChild(svgIcon('play'));
+  const inf = el('div', 'p-info');
+  inf.append(el('b', null, 'Un audio para ti'), el('span', null, src ? 'Ponte los cascos' : 'Llega muy pronto'));
+  top.append(btn, inf);
+  const wave = el('div', 'p-wave'); wave.tabIndex = 0; wave.setAttribute('role', 'slider'); wave.setAttribute('aria-label', 'Posición del audio');
+  const N = 42; let seed = d * 97;
+  for (let i = 0; i < N; i++){
+    seed = (seed * 9301 + 49297) % 233280;
+    const h = 18 + Math.round((seed / 233280) * 70 * (0.55 + 0.45 * Math.sin(i / N * Math.PI)));
+    const b = document.createElement('i'); b.style.height = h + '%'; wave.appendChild(b);
+  }
+  const tm = el('div', 'p-time'); const t1 = el('span', null, '0:00'); const t2 = el('span', null, src ? '' : '--:--'); tm.append(t1, t2);
+  box.append(top, wave, tm);
+  if (!src){ btn.disabled = true; return box; }
+  const a = new Audio(); a.preload = 'metadata'; a.src = src; box._audio = a;
+  const bars = [...wave.children];
+  const pinta = () => {
+    const f = a.duration ? a.currentTime / a.duration : 0;
+    const k = Math.round(f * N);
+    bars.forEach((b, i) => b.classList.toggle('on', i < k));
+    t1.textContent = fmt(a.currentTime); t2.textContent = fmt(a.duration);
+    wave.setAttribute('aria-valuenow', Math.round(f * 100));
+  };
+  const icono2 = n => { btn.replaceChildren(svgIcon(n)); btn.setAttribute('aria-label', n === 'play' ? 'Reproducir' : 'Pausar'); };
+  btn.addEventListener('click', () => { if (a.paused) a.play().catch(() => {}); else a.pause(); });
+  a.addEventListener('play', () => { icono2('pause'); box.classList.add('playing'); });
+  a.addEventListener('pause', () => { icono2('play'); box.classList.remove('playing'); });
+  a.addEventListener('ended', () => { a.currentTime = 0; pinta(); });
+  a.addEventListener('timeupdate', pinta);
+  a.addEventListener('loadedmetadata', pinta);
+  const salta = e => { const r = wave.getBoundingClientRect(); const x = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1); if (a.duration) { a.currentTime = x * a.duration; pinta(); } };
+  wave.addEventListener('pointerdown', e => { salta(e); wave.setPointerCapture(e.pointerId); });
+  wave.addEventListener('pointermove', e => { if (e.buttons) salta(e); });
+  wave.addEventListener('keydown', e => { if (!a.duration) return; if (e.key === 'ArrowRight') a.currentTime = Math.min(a.duration, a.currentTime + 5); if (e.key === 'ArrowLeft') a.currentTime = Math.max(0, a.currentTime - 5); });
+  return box;
+}
+
 function abrirModal(d, boton){
   ultimoBoton = boton;
   const c = CONTENIDO[d] || {};
@@ -408,12 +493,18 @@ function abrirModal(d, boton){
     v.src = c.video; v.controls = true; v.playsInline = true; v.preload = 'metadata';
     m.appendChild(v); mBody.appendChild(m);
   }
-  if (c.audio){
-    const box = el('div', 'audio-box');
-    box.appendChild(svgIcon('audio'));
-    const a = document.createElement('audio');
-    a.controls = true; a.preload = 'metadata'; a.src = c.audio;
-    box.appendChild(a); mBody.appendChild(box);
+  if (c.audio || c.audioPendiente) mBody.appendChild(reproductor(c.audio, d));
+  if (c.cancion){
+    const k = el('div', 'song');
+    const top = el('div', 'song-top');
+    top.appendChild(el('div', 'vinyl'));
+    const inf = el('div', 'song-info');
+    inf.append(el('small', null, 'Suena hoy'), el('b', null, c.cancion.nombre), el('span', null, c.cancion.artista));
+    top.appendChild(inf); k.appendChild(top);
+    const a = el('a', 'link');
+    a.href = c.cancion.url; a.target = '_blank'; a.rel = 'noopener';
+    a.append(svgIcon('play'), document.createTextNode('Escuchar en Spotify'));
+    k.appendChild(a); mBody.appendChild(k);
   }
   if (c.mensaje) mBody.appendChild(el('div', 'mensaje', c.mensaje));
   if (c.enlace){
@@ -441,6 +532,7 @@ function cerrarModal(){
   modal.classList.remove('on');
   document.documentElement.classList.remove('lock');
   mBody.querySelectorAll('audio,video').forEach(m => m.pause());
+  mBody.querySelectorAll('.player').forEach(p => p._audio && p._audio.pause());
   const fin = () => { modal.hidden = true; };
   reduce ? fin() : setTimeout(fin, 220);
   if (ultimoBoton) ultimoBoton.focus({preventScroll:true});
@@ -451,7 +543,7 @@ document.addEventListener('keydown', e => {
   if (modal.hidden) return;
   if (e.key === 'Escape'){ cerrarModal(); return; }
   if (e.key === 'Tab'){
-    const f = [...sheet.querySelectorAll('button, audio[controls], video[controls], a[href]')];
+    const f = [...sheet.querySelectorAll('button:not(:disabled), video[controls], a[href], .p-wave')];
     if (!f.length) return;
     const i = f.indexOf(document.activeElement);
     if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); }
