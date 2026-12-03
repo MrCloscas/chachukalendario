@@ -276,7 +276,7 @@ const CONTENIDO = {
    4:{titulo:'Primer himno de los gordis', cancion:{nombre:'Qué electricidad', artista:'Carlos Sadness', url:'https://open.spotify.com/track/1ogJK57FglEe7kmbAQDi0v'}},
    5:{titulo:'No hay nadie con quien me lo pase mejor que contigo', imagen:'fotos/dia-05.jpg'},
    6:{titulo:'¿Qué hay para comer?', vale:'Vale para que Chuso os cocine a las hermanas Cemborain lo que más os apetezca. Canjeable solo hoy'},
-   7:{},
+   7:{titulo:'Feliz Navidad a esa peña', video:'videos/dia-07.mp4', poster:'videos/dia-07.jpg'},
    8:{},
    9:{},
   10:{},
@@ -521,7 +521,7 @@ function abrirModal(d, boton){
   if (c.video){
     const m = el('div', 'media');
     const v = document.createElement('video');
-    v.src = c.video; v.controls = true; v.playsInline = true; v.preload = 'metadata';
+    v.src = c.video; if (c.poster) v.poster = c.poster; v.controls = true; v.playsInline = true; v.preload = 'metadata';
     m.appendChild(v); mBody.appendChild(m);
   }
   if (c.audio || c.audioPendiente) mBody.appendChild(reproductor(c.audio, d));
