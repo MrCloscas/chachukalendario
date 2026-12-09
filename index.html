@@ -185,6 +185,24 @@ h1 em{font-style:italic;font-weight:600;color:var(--green)}
 .vale-der{width:86px;display:grid;place-items:center;align-content:center;gap:8px;padding:16px 6px;background:var(--green);color:var(--paper);
   border-left:2px dashed rgba(255,250,243,.6);font-weight:700;font-size:.8rem;letter-spacing:.08em}
 .vale-der svg{width:30px;height:30px;color:#f0b9be}
+.album{display:grid;gap:12px}
+.album-pista{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:6px;gap:0}
+.album-pista::-webkit-scrollbar{display:none}
+.album-pista:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.album-pag{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:center;padding:8px 10px 14px}
+.album-pag img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#efe6d8;border:10px solid #fff;border-bottom-width:44px;border-radius:3px;
+  box-shadow:0 14px 28px -16px rgba(43,27,21,.65)}
+.album-pag:nth-child(odd) img{transform:rotate(-1.2deg)}
+.album-pag:nth-child(even) img{transform:rotate(1deg)}
+.album-pag figcaption{margin-top:-36px;position:relative;text-align:center;font-family:var(--hand);font-size:1.45rem;color:var(--red)}
+.album-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.album-btn{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:var(--green);color:var(--paper);cursor:pointer;padding:0;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.album-btn svg{width:20px;height:20px}
+.album-btn:disabled{opacity:.3;cursor:default}
+.album-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.album-dots{display:flex;gap:7px}
+.album-dots i{width:8px;height:8px;border-radius:50%;background:rgba(43,27,21,.2);transition:background .2s,transform .2s}
+.album-dots i.on{background:var(--red);transform:scale(1.3)}
 canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;pointer-events:none}
 
 @media (min-width:720px){
@@ -216,6 +234,8 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
     <symbol id="i-pista" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     <symbol id="i-vale" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h15A1.5 1.5 0 0 1 21 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 16.5V14a2 2 0 0 0 0-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M14 6.5v11" stroke="currentColor" stroke-width="2" stroke-dasharray="2 2"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" fill="currentColor"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
@@ -262,6 +282,7 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
    video:        'videos/dia-05.mp4'
    enlace:       'https://...'
    textoEnlace:  texto del botón del enlace
+   album:        ['fotos/a.jpg', ...]  álbum de fotos que se pasa de página
    vale:         texto del vale (tarjeta tipo cupón)
    cancion:      {nombre, artista, url}  tarjeta de canción con botón a Spotify
    audioPendiente: true  enseña el reproductor a la espera del archivo
@@ -279,7 +300,7 @@ const CONTENIDO = {
    7:{titulo:'No hay nadie con quien me lo pase mejor que contigo', imagen:'fotos/dia-05.jpg'},
    8:{titulo:'La masa de la Mamma', vale:'Vale para que te sobe como a un pan de masa madre. Un masajito con aceite de bebé para la gordi. Canjeable solo hoy'},
    9:{titulo:'Lentejas con Morcilla', mensaje:"Hola pequeña, hoy el regalito de adviento es este texto que te escribo. No es una pista, y es evidente que no vas a aparecer bien sexy bailando por ahí. Simplemente quiero decirte que te amo.\n\nLos días a tu lado son súper especiales, incluso en los que no hacemos ni el huevo y yo estoy jugando en el sofá y tú durmiendo una siesta de la que te despiertas con esa cara de ranita sudada que no sabe qué día es.\n\nTodo contigo es especial, mi gordi, todo. Cómo me muestras el mundo a través de tus ojos, cómo entiendes cómo lo veo yo… Para mí no hay nada más especial que la vida a tu lado.\n\nSoy muy feliz de tenerte, de tener a mi alma gemela con la que compartir un mini sofá en una mini casita, un perro tan pequeño y tan calvito que no podemos quererle más, una vida tan guay que casi ni me lo creo.\n\nMe haces muy feliz, pequeña, mucho… y te voy a echar mucho de menos estos diitas."},
-  10:{},
+  10:{titulo:'Tu Prometido', album:['fotos/dia-10-1.jpg','fotos/dia-10-2.jpg','fotos/dia-10-3.jpg','fotos/dia-10-4.jpg','fotos/dia-10-5.jpg']},
   11:{},
   12:{},
   13:{},
@@ -299,6 +320,7 @@ const CONTENIDO = {
 /* Tipo del día según lo que tenga, para el icono y la etiqueta */
 function tipoDe(c){
   if (c.etiqueta) return c.etiqueta;
+  if (c.album) return ['foto', 'Un álbum'];
   if (c.vale) return ['vale', 'Un vale'];
   if (c.cancion) return ['cancion', 'Una canción'];
   if (c.audioPendiente) return ['audio', 'Un audio'];
@@ -503,6 +525,33 @@ function reproductor(src, d){
   return box;
 }
 
+function album(fotos, d){
+  const box = el('div', 'album');
+  const pista = el('div', 'album-pista'); pista.tabIndex = 0; pista.setAttribute('aria-label', 'Álbum de fotos');
+  fotos.forEach((f, i) => {
+    const pg = el('figure', 'album-pag');
+    const img = document.createElement('img'); img.src = f; img.alt = 'Foto ' + (i + 1) + ' de ' + fotos.length; img.decoding = 'async'; img.loading = i ? 'lazy' : 'eager';
+    pg.append(img, el('figcaption', null, (i + 1) + ' / ' + fotos.length));
+    pista.appendChild(pg);
+  });
+  const nav = el('div', 'album-nav');
+  const prev = el('button', 'album-btn'); prev.type = 'button'; prev.setAttribute('aria-label', 'Foto anterior'); prev.appendChild(svgIcon('prev'));
+  const next = el('button', 'album-btn'); next.type = 'button'; next.setAttribute('aria-label', 'Foto siguiente'); next.appendChild(svgIcon('next'));
+  const dots = el('div', 'album-dots');
+  fotos.forEach(() => dots.appendChild(document.createElement('i')));
+  nav.append(prev, dots, next);
+  box.append(pista, nav);
+  const ir = i => { const p = pista.children[Math.max(0, Math.min(fotos.length - 1, i))]; pista.scrollTo({left: p.offsetLeft - pista.offsetLeft, behavior: reduce ? 'auto' : 'smooth'}); };
+  const actual = () => Math.round(pista.scrollLeft / Math.max(1, pista.clientWidth));
+  const pinta = () => { const k = actual(); [...dots.children].forEach((x, i) => x.classList.toggle('on', i === k)); prev.disabled = k <= 0; next.disabled = k >= fotos.length - 1; };
+  prev.addEventListener('click', () => ir(actual() - 1));
+  next.addEventListener('click', () => ir(actual() + 1));
+  pista.addEventListener('scroll', () => requestAnimationFrame(pinta), {passive: true});
+  pista.addEventListener('keydown', e => { if (e.key === 'ArrowRight') { e.preventDefault(); ir(actual() + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); ir(actual() - 1); } });
+  requestAnimationFrame(pinta);
+  return box;
+}
+
 function abrirModal(d, boton){
   ultimoBoton = boton;
   const c = CONTENIDO[d] || {};
@@ -518,6 +567,7 @@ function abrirModal(d, boton){
     img.src = c.imagen; img.alt = 'Foto del día ' + d; img.decoding = 'async';
     m.appendChild(img); mBody.appendChild(m);
   }
+  if (c.album) mBody.appendChild(album(c.album, d));
   if (c.video){
     const m = el('div', 'media');
     const v = document.createElement('video');
@@ -582,7 +632,7 @@ document.addEventListener('keydown', e => {
   if (modal.hidden) return;
   if (e.key === 'Escape'){ cerrarModal(); return; }
   if (e.key === 'Tab'){
-    const f = [...sheet.querySelectorAll('button:not(:disabled), video[controls], a[href], .p-wave')];
+    const f = [...sheet.querySelectorAll('button:not(:disabled), video[controls], a[href], .p-wave, .album-pista')];
     if (!f.length) return;
     const i = f.indexOf(document.activeElement);
     if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); }
