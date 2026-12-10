@@ -185,6 +185,9 @@ h1 em{font-style:italic;font-weight:600;color:var(--green)}
 .vale-der{width:86px;display:grid;place-items:center;align-content:center;gap:8px;padding:16px 6px;background:var(--green);color:var(--paper);
   border-left:2px dashed rgba(255,250,243,.6);font-weight:700;font-size:.8rem;letter-spacing:.08em}
 .vale-der svg{width:30px;height:30px;color:#f0b9be}
+.vale-der.palomitas{background:var(--green-deep)}
+.vale-der.palomitas svg{width:60px;height:60px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.vale-der .vale-sub{font-weight:600;font-size:.7rem;opacity:.8}
 .album{display:grid;gap:12px}
 .album-pista{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;border-radius:6px;gap:0}
 .album-pista::-webkit-scrollbar{display:none}
@@ -246,6 +249,7 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" fill="currentColor"/></symbol>
     <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-palomitas" viewBox="0 0 48 48"><g><circle cx="15" cy="15" r="6" fill="#fff4dc"/><circle cx="24" cy="11" r="7" fill="#fffaf0"/><circle cx="33" cy="15" r="6" fill="#fff4dc"/><circle cx="19.5" cy="19" r="6" fill="#ffe7b0"/><circle cx="28.5" cy="19" r="6" fill="#fff0c8"/><circle cx="24" cy="11" r="2.2" fill="#f2c14e" opacity=".7"/><circle cx="15" cy="15" r="1.8" fill="#f2c14e" opacity=".6"/></g><path d="M10 21h28l-3.6 22.5a2 2 0 0 1-2 1.5H15.6a2 2 0 0 1-2-1.5z" fill="#fff"/><path d="M15.2 21l2.3 24M24 21v24M32.8 21l-2.3 24" stroke="#c62f3c" stroke-width="4.2"/><path d="M10 21h28" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
@@ -295,6 +299,7 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
    album:        ['fotos/a.jpg', ...]  álbum de fotos que se pasa de página
    playlist:     {nombre, url}  vinilo grande que gira y abre la lista (colaborativa)
    vale:         texto del vale (tarjeta tipo cupón)
+   valeIcono:    'palomitas' para la versión de entrada de cine
    cancion:      {nombre, artista, url}  tarjeta de canción con botón a Spotify
    audioPendiente: true  enseña el reproductor a la espera del archivo
    etiqueta:     ['pista','Una pista']  para cambiar la etiqueta e icono del día
@@ -313,7 +318,7 @@ const CONTENIDO = {
    9:{titulo:'Lentejas con Morcilla', mensaje:"Hola pequeña, hoy el regalito de adviento es este texto que te escribo. No es una pista, y es evidente que no vas a aparecer bien sexy bailando por ahí. Simplemente quiero decirte que te amo.\n\nLos días a tu lado son súper especiales, incluso en los que no hacemos ni el huevo y yo estoy jugando en el sofá y tú durmiendo una siesta de la que te despiertas con esa cara de ranita sudada que no sabe qué día es.\n\nTodo contigo es especial, mi gordi, todo. Cómo me muestras el mundo a través de tus ojos, cómo entiendes cómo lo veo yo… Para mí no hay nada más especial que la vida a tu lado.\n\nSoy muy feliz de tenerte, de tener a mi alma gemela con la que compartir un mini sofá en una mini casita, un perro tan pequeño y tan calvito que no podemos quererle más, una vida tan guay que casi ni me lo creo.\n\nMe haces muy feliz, pequeña, mucho… y te voy a echar mucho de menos estos diitas."},
   10:{titulo:'Tu Prometido', album:['fotos/dia-10-1.jpg','fotos/dia-10-2.jpg','fotos/dia-10-3.jpg','fotos/dia-10-4.jpg','fotos/dia-10-5.jpg']},
   11:{titulo:'Chachuka Para Siempre', playlist:{nombre:'Chachuka Para Siempre', url:'https://open.spotify.com/playlist/61nnQY9gb8FKCXbJwmuSIu?si=C8ExUiJQTNWaqC1IY4o9fw&utm_source=whatsapp&pi=_5aRSskOQWOiu&pt=3c4b3dffca130205332f1aea924a3a74'}},
-  12:{},
+  12:{titulo:'¿Unas pocas palomitas?', vale:'Vale por dos entradas de cine de sabadete para la peli que elijas. Canjeable hoy.', valeIcono:'palomitas'},
   13:{},
   14:{},
   15:{},
@@ -624,8 +629,9 @@ function abrirModal(d, boton){
     const v = el('div', 'vale');
     const izq = el('div', 'vale-izq');
     izq.append(el('span', 'vale-sello', 'VALE'), el('p', null, c.vale));
-    const der = el('div', 'vale-der');
-    der.append(svgIcon('heart'), el('span', null, 'Nº ' + String(d).padStart(2, '0')));
+    const der = el('div', 'vale-der' + (c.valeIcono ? ' ' + c.valeIcono : ''));
+    if (c.valeIcono === 'palomitas') der.append(svgIcon('palomitas'), el('span', null, 'ADMITE 2'), el('span', 'vale-sub', 'Nº ' + String(d).padStart(2, '0')));
+    else der.append(svgIcon('heart'), el('span', null, 'Nº ' + String(d).padStart(2, '0')));
     v.append(izq, der); mBody.appendChild(v);
   }
   if (c.mensaje) mBody.appendChild(el('div', 'mensaje', c.mensaje));
