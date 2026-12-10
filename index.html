@@ -600,11 +600,10 @@ function abrirModal(d, boton){
       + '<circle cx="150" cy="150" r="60" fill="#c62f3c"/><circle cx="150" cy="150" r="60" fill="none" stroke="#e9b24c" stroke-width="3"/>'
       + '<path transform="translate(114 109) scale(3)" d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z" fill="#fffaf3"/>'
       + '<circle cx="150" cy="150" r="146" fill="url(#brillo' + d + ')"/></svg>';
-    const pie = el('p', 'plist-pie', 'Toca el disco: es nuestra playlist y puedes añadir tus canciones');
     const a = el('a', 'link');
     a.href = c.playlist.url; a.target = '_blank'; a.rel = 'noopener';
     a.append(svgIcon('play'), document.createTextNode('Abrir y editar en Spotify'));
-    k.append(disco, pie, a); mBody.appendChild(k);
+    k.append(disco, a); mBody.appendChild(k);
   }
   if (c.video){
     const m = el('div', 'media');
