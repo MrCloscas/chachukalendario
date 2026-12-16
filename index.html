@@ -216,6 +216,29 @@ h1 em{font-style:italic;font-weight:600;color:var(--green)}
 .disco:focus-visible{outline:3px solid var(--gold);outline-offset:6px}
 .plist-pie{margin:0;max-width:30ch;font-size:.95rem;opacity:.9;text-wrap:balance}
 .plist .link{width:100%;background:var(--paper);color:var(--green-deep)}
+.quiz{border-radius:22px;padding:18px;background:#fff;box-shadow:0 16px 30px -18px rgba(43,27,21,.55);border-top:6px solid var(--red);display:grid;gap:14px}
+.quiz-top{display:grid;gap:8px;font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--green)}
+.quiz-barra{height:6px;border-radius:6px;background:rgba(31,107,74,.15);overflow:hidden}
+.quiz-barra i{display:block;height:100%;background:var(--green);border-radius:6px;transition:width .4s ease}
+.quiz-p{margin:0;font-family:var(--display);font-weight:800;font-size:1.35rem;line-height:1.2;color:var(--ink);text-wrap:balance}
+.quiz-ops{display:grid;gap:10px}
+.quiz-op{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 14px;border-radius:14px;border:2px solid rgba(43,27,21,.12);
+  background:var(--paper);color:var(--ink);font:500 1rem/1.3 var(--body);text-align:left;cursor:pointer;transition:background .2s,border-color .2s,transform .15s}
+.quiz-op:active{transform:scale(.98)}
+.quiz-op:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.quiz-letra{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-weight:700;font-size:.85rem}
+.quiz-op.bien{background:#e3f3ea;border-color:var(--green)}
+.quiz-op.bien .quiz-letra{background:var(--green)}
+.quiz-op.mal{background:#fbe4e6;border-color:var(--red);color:rgba(43,27,21,.55);animation:shake .45s ease;text-decoration:line-through;text-decoration-color:rgba(198,47,60,.6)}
+.quiz-op.mal .quiz-letra{background:var(--red)}
+.quiz-op:disabled{cursor:default}
+.quiz-fb{margin:0;min-height:1.4em;text-align:center;font-family:var(--hand);font-size:1.5rem;color:var(--red)}
+.quiz-fin{display:grid;justify-items:center;gap:10px;text-align:center;padding:16px 6px 10px;animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
+.quiz-fin svg{width:56px;height:56px;color:var(--red)}
+.quiz-fin-p{margin:0;font-size:.95rem;color:rgba(43,27,21,.6)}
+.quiz-fin b{font-family:var(--display);font-weight:800;font-size:1.7rem;line-height:1.15;color:var(--green-deep);text-wrap:balance}
+.quiz-firma{font-family:var(--hand);font-size:1.8rem;color:var(--red)}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
 canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;pointer-events:none}
 
 @media (min-width:720px){
@@ -250,6 +273,7 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
     <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-palomitas" viewBox="0 0 48 48"><g><circle cx="15" cy="15" r="6" fill="#fff4dc"/><circle cx="24" cy="11" r="7" fill="#fffaf0"/><circle cx="33" cy="15" r="6" fill="#fff4dc"/><circle cx="19.5" cy="19" r="6" fill="#ffe7b0"/><circle cx="28.5" cy="19" r="6" fill="#fff0c8"/><circle cx="24" cy="11" r="2.2" fill="#f2c14e" opacity=".7"/><circle cx="15" cy="15" r="1.8" fill="#f2c14e" opacity=".6"/></g><path d="M10 21h28l-3.6 22.5a2 2 0 0 1-2 1.5H15.6a2 2 0 0 1-2-1.5z" fill="#fff"/><path d="M15.2 21l2.3 24M24 21v24M32.8 21l-2.3 24" stroke="#c62f3c" stroke-width="4.2"/><path d="M10 21h28" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.2" fill="currentColor"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
@@ -298,6 +322,7 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
    textoEnlace:  texto del botón del enlace
    album:        ['fotos/a.jpg', ...]  álbum de fotos que se pasa de página
    playlist:     {nombre, url}  vinilo grande que gira y abre la lista (colaborativa)
+   quiz:         [{p, op:[...], ok:[índices correctos], revela?, firma?}]  test; ok:[] = ninguna vale y al final sale 'revela'
    vale:         texto del vale (tarjeta tipo cupón)
    valeIcono:    'palomitas' para la versión de entrada de cine
    cancion:      {nombre, artista, url}  tarjeta de canción con botón a Spotify
@@ -323,7 +348,7 @@ const CONTENIDO = {
   14:{titulo:'Tenía que Pedírtelo en Gistain', imagen:'fotos/dia-14.jpg'},
   15:{titulo:'Pistuki al Punto', mensaje:'En ninguna de las Chachuka house hemos tenido uno decente, nos tenemos que conformar con...', etiqueta:['pista','Una pista']},
   16:{titulo:'No sabes la ilusión que me hace compartir el resto de mi vida contigo', video:'videos/dia-16.mp4', poster:'videos/dia-16.jpg'},
-  17:{},
+  17:{titulo:'¿Cuánto sabes de nosotros?', quiz:[{"p": "¿Dónde fue nuestro primer viajecito juntos?", "op": ["Milán", "Barchín del Hoyo", "Mallorca"], "ok": [0]}, {"p": "¿Cuántos días pasamos juntos el primer mes que empezamos a quedar?", "op": ["5", "20", "32"], "ok": [2]}, {"p": "¿Quién de los dos dijo «te quiero» primero?", "op": ["Chuso, que estaba hasta las putas trancas", "Chuso, que no se podía aguantar del amor", "Chuso, que estaba que ni se lo creía el tío"], "ok": [0, 1, 2]}, {"p": "¿Qué me propusiste en el momento en que te enamoraste de mí?", "op": ["Matrimonio", "Hacer una animación de una jirafa con Don Limpio en sus entrañas", "Tomar un café"], "ok": [1]}, {"p": "¿Por qué me siento tan afortunado?", "op": ["Porque eres una vasquita mona", "Porque nos reímos juntitos", "Porque tenemos un perrito retrasadito en común"], "ok": [], "revela": "Porque eres mi puta alma gemela", "firma": "Te amo, princesa ❤️"}]},
   18:{},
   19:{},
   20:{},
@@ -336,6 +361,7 @@ const CONTENIDO = {
 /* Tipo del día según lo que tenga, para el icono y la etiqueta */
 function tipoDe(c){
   if (c.etiqueta) return c.etiqueta;
+  if (c.quiz) return ['quiz', 'Un test'];
   if (c.playlist) return ['cancion', 'Una playlist'];
   if (c.album) return ['foto', 'Un álbum'];
   if (c.vale) return ['vale', 'Un vale'];
@@ -569,6 +595,71 @@ function album(fotos, d){
   return box;
 }
 
+function test(preguntas){
+  const box = el('div', 'quiz');
+  let i = 0;
+  const pinta = () => {
+    box.replaceChildren();
+    const q = preguntas[i];
+    const top = el('div', 'quiz-top');
+    top.append(el('span', null, 'Pregunta ' + (i + 1) + ' de ' + preguntas.length));
+    const barra = el('div', 'quiz-barra'); const llena = el('i'); llena.style.width = ((i) / preguntas.length * 100) + '%'; barra.appendChild(llena);
+    top.appendChild(barra);
+    const h = el('p', 'quiz-p', q.p);
+    const ops = el('div', 'quiz-ops');
+    const fb = el('p', 'quiz-fb'); fb.setAttribute('aria-live', 'polite');
+    let fallos = 0, hecho = false;
+    q.op.forEach((t, k) => {
+      const b = el('button', 'quiz-op'); b.type = 'button';
+      b.append(el('span', 'quiz-letra', 'ABCD'[k]), el('span', null, t));
+      b.addEventListener('click', () => {
+        if (hecho || b.disabled) return;
+        const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+        if (q.ok.includes(k)){
+          hecho = true; b.classList.add('bien');
+          ops.querySelectorAll('.quiz-op').forEach(o => o.disabled = true);
+          fb.textContent = q.ok.length > 1 ? '¡Todas valen, y esta también! ❤️' : '¡Correcto! ❤️';
+          confeti(x, y, false, true);
+          setTimeout(() => { i++; i < preguntas.length ? pinta() : fin(); }, 1500);
+        } else {
+          fallos++; b.classList.remove('mal'); void b.offsetWidth; b.classList.add('mal'); b.disabled = true;
+          if (!q.ok.length && fallos >= q.op.length){
+            hecho = true; fb.textContent = '';
+            setTimeout(() => revela(q), 500);
+          } else {
+            fb.textContent = q.ok.length ? ['¡Nooo! Prueba otra vez', 'Casi… inténtalo de nuevo', 'Te la estoy dejando fácil, gordi'][Math.min(fallos - 1, 2)]
+                                         : ['Mmm… no exactamente', 'Tampoco… sigue buscando'][Math.min(fallos - 1, 1)];
+          }
+        }
+      });
+      ops.appendChild(b);
+    });
+    box.append(top, h, ops, fb);
+  };
+  const revela = q => {
+    box.replaceChildren();
+    const c = el('div', 'quiz-fin');
+    c.append(svgIcon('heart'), el('p', 'quiz-fin-p', q.p), el('b', null, q.revela), el('span', 'quiz-firma', q.firma || ''));
+    box.appendChild(c);
+    lluviaFinal();
+  };
+  const fin = () => {
+    box.replaceChildren();
+    const c = el('div', 'quiz-fin');
+    c.append(svgIcon('heart'), el('b', null, '¡Lo has bordado, gordi!'), el('span', 'quiz-firma', 'Te amo ❤️'));
+    box.appendChild(c);
+    lluviaFinal();
+  };
+  const lluviaFinal = () => {
+    const r = box.getBoundingClientRect();
+    confeti(r.left + r.width / 2, r.top + r.height / 2, true, true);
+    setTimeout(() => confeti(r.left + r.width * .25, r.top + r.height * .3, false, true), 350);
+    setTimeout(() => confeti(r.left + r.width * .75, r.top + r.height * .3, false, true), 650);
+  };
+  pinta();
+  return box;
+}
+
 function abrirModal(d, boton){
   ultimoBoton = boton;
   const c = CONTENIDO[d] || {};
@@ -584,6 +675,7 @@ function abrirModal(d, boton){
     img.src = c.imagen; img.alt = 'Foto del día ' + d; img.decoding = 'async';
     m.appendChild(img); mBody.appendChild(m);
   }
+  if (c.quiz) mBody.appendChild(test(c.quiz));
   if (c.album) mBody.appendChild(album(c.album, d));
   if (c.playlist){
     const k = el('div', 'plist');
@@ -693,21 +785,21 @@ function medir(){
 }
 medir();
 window.addEventListener('resize', medir);
-function pieza(x, y, vx, vy, vida){
-  parts.push({x, y, vx, vy, w:6 + Math.random() * 7, h:4 + Math.random() * 6,
+function pieza(x, y, vx, vy, vida, cor){
+  parts.push({x, y, vx, vy, cor: cor && Math.random() < .55, w:6 + Math.random() * 7, h:4 + Math.random() * 6,
     r:Math.random() * 6.283, vr:(Math.random() - .5) * .4,
     c:COLORES[(Math.random() * COLORES.length) | 0], redonda:Math.random() < .25,
     vida:0, max:vida + Math.random() * 60});
 }
-function confeti(x, y, grande){
+function confeti(x, y, grande, cor){
   if (reduce) return;
   const n = grande ? 130 : 45;
   for (let i = 0; i < n; i++){
     const a = -Math.PI / 2 + (Math.random() - .5) * Math.PI * 1.5;
     const s = 6 + Math.random() * 10;
-    pieza(x, y, Math.cos(a) * s, Math.sin(a) * s, 110);
+    pieza(x, y, Math.cos(a) * s, Math.sin(a) * s, 110, cor);
   }
-  if (grande) for (let i = 0; i < 80; i++) pieza(Math.random() * W, -20 - Math.random() * 200, (Math.random() - .5) * 2, 1.5 + Math.random() * 2.5, 150);
+  if (grande) for (let i = 0; i < 80; i++) pieza(Math.random() * W, -20 - Math.random() * 200, (Math.random() - .5) * 2, 1.5 + Math.random() * 2.5, 150, cor);
   if (!raf) raf = requestAnimationFrame(paso);
 }
 function paso(){
@@ -719,7 +811,10 @@ function paso(){
     ctx.globalAlpha = Math.min(1, (p.max - p.vida) / 30);
     ctx.fillStyle = p.c;
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
-    if (p.redonda){ ctx.beginPath(); ctx.arc(0, 0, p.w / 2.3, 0, 6.283); ctx.fill(); }
+    if (p.cor){
+      const k = p.w / 9; ctx.fillStyle = (p.c === '#ffffff' || p.c.indexOf('#1f') === 0 || p.c.indexOf('#2f') === 0) ? '#e8414f' : p.c;
+      ctx.beginPath(); ctx.moveTo(0, 3 * k); ctx.bezierCurveTo(-7 * k, -2 * k, -3 * k, -8 * k, 0, -4 * k); ctx.bezierCurveTo(3 * k, -8 * k, 7 * k, -2 * k, 0, 3 * k); ctx.fill();
+    } else if (p.redonda){ ctx.beginPath(); ctx.arc(0, 0, p.w / 2.3, 0, 6.283); ctx.fill(); }
     else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
     ctx.restore();
   }
