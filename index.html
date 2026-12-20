@@ -239,6 +239,16 @@ h1 em{font-style:italic;font-weight:600;color:var(--green)}
 .quiz-fin b{font-family:var(--display);font-weight:800;font-size:1.7rem;line-height:1.15;color:var(--green-deep);text-wrap:balance}
 .quiz-firma{font-family:var(--hand);font-size:1.8rem;color:var(--red)}
 @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.puzle{display:grid;gap:12px}
+.puzle-ayuda{margin:0;text-align:center;font-size:.92rem;color:rgba(43,27,21,.7)}
+.puzle-tab{display:grid;gap:3px;padding:6px;border-radius:14px;background:var(--green-deep);box-shadow:0 16px 30px -18px rgba(43,27,21,.7);transition:gap .5s ease,padding .5s ease}
+.puzle-tab.hecho{gap:0;padding:0;overflow:hidden}
+.puzle-pieza{border:0;padding:0;border-radius:4px;cursor:pointer;background-repeat:no-repeat;transition:transform .15s,box-shadow .15s,border-radius .5s;-webkit-tap-highlight-color:transparent}
+.puzle-pieza.sel{transform:scale(.9);box-shadow:0 0 0 3px var(--gold);position:relative;z-index:1}
+.puzle-pieza.ok{box-shadow:inset 0 0 0 2px rgba(233,178,76,.55)}
+.puzle-tab.hecho .puzle-pieza{border-radius:0;box-shadow:none;cursor:default}
+.puzle-pieza:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.puzle-cont{margin:0;text-align:center;font-family:var(--hand);font-size:1.4rem;color:var(--green)}
 canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;pointer-events:none}
 
 @media (min-width:720px){
@@ -274,6 +284,7 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
     <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-palomitas" viewBox="0 0 48 48"><g><circle cx="15" cy="15" r="6" fill="#fff4dc"/><circle cx="24" cy="11" r="7" fill="#fffaf0"/><circle cx="33" cy="15" r="6" fill="#fff4dc"/><circle cx="19.5" cy="19" r="6" fill="#ffe7b0"/><circle cx="28.5" cy="19" r="6" fill="#fff0c8"/><circle cx="24" cy="11" r="2.2" fill="#f2c14e" opacity=".7"/><circle cx="15" cy="15" r="1.8" fill="#f2c14e" opacity=".6"/></g><path d="M10 21h28l-3.6 22.5a2 2 0 0 1-2 1.5H15.6a2 2 0 0 1-2-1.5z" fill="#fff"/><path d="M15.2 21l2.3 24M24 21v24M32.8 21l-2.3 24" stroke="#c62f3c" stroke-width="4.2"/><path d="M10 21h28" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></symbol>
     <symbol id="i-quiz" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-puzle" viewBox="0 0 24 24"><path d="M4 8h3.5a2 2 0 1 1 4 0H15v3.5a2 2 0 1 1 0 4V19H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   </defs>
 </svg>
@@ -323,6 +334,7 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
    album:        ['fotos/a.jpg', ...]  álbum de fotos que se pasa de página
    playlist:     {nombre, url}  vinilo grande que gira y abre la lista (colaborativa)
    quiz:         [{p, op:[...], ok:[índices correctos], revela?, firma?}]  test; ok:[] = ninguna vale y al final sale 'revela'
+   puzle:        {imagen, cols, filas, final}  puzle de intercambiar piezas
    vale:         texto del vale (tarjeta tipo cupón)
    valeIcono:    'palomitas' para la versión de entrada de cine
    cancion:      {nombre, artista, url}  tarjeta de canción con botón a Spotify
@@ -352,7 +364,7 @@ const CONTENIDO = {
   18:{titulo:'Pista Navideña', mensaje:'¿Desde cuándo huele tan bien en nuestro salón?', etiqueta:['pista','Una pista']},
   19:{titulo:'¿Pero estos dos monitos? 🐒', imagen:'fotos/dia-19.jpg'},
   20:{titulo:'Otro cumple a tu lado', mensaje:"Buenos días, princesa:\n\nUn añito más me despierto a tu lado el día de mi cumple. Y aunque esté muy visto, quiero decirte que de verdad siento que el mejor regalo para mí es este.\n\nContigo estoy aprendiendo a valorar detalles que antes me parecían insignificantes, y creo que estoy viviendo la vida más plenamente. De verdad que sí. Esa pausa, esa forma de vivir la vida que me has enseñado, me hace cada día más feliz, y eres el mejor puto regalo que podría haberme hecho el universo.\n\nSé que en estas cartas siempre te digo lo mismo, pero es que no me imagino la vida sin ti. Ahora que lo pienso, si leyera estas cartas escritas por otra persona, me parecerían súper moñas. Pero, ojo, es que de verdad es lo que siento. Igual no sé expresarlo como quisiera, porque lo que tengo por dentro es una especie de bomba de flores azules y moradas (no sé muy bien por qué) que me explota en la barriga, como una bomba nuclear, siempre que estoy contigo.\n\n¿Suficientemente moña? No lo sé. Pero bueno, pequeña, de verdad que espero pasar este cumpleaños y los del resto de mi vida a tu lado. De hecho, ¿qué coño?: quiero pasar mi cumpleaños y los de todo el mundo el resto de mi vida a tu lado."},
-  21:{},
+  21:{titulo:'Un puzzle para pasar un ratito de adviento', puzle:{imagen:'fotos/dia-21.jpg', cols:4, filas:3, final:'¡Lo conseguiste! Así de bien encajamos tú y yo ❤️'}},
   22:{},
   23:{},
   24:{titulo:'Feliz Navidad'}
@@ -361,6 +373,7 @@ const CONTENIDO = {
 /* Tipo del día según lo que tenga, para el icono y la etiqueta */
 function tipoDe(c){
   if (c.etiqueta) return c.etiqueta;
+  if (c.puzle) return ['puzle', 'Un puzle'];
   if (c.quiz) return ['quiz', 'Un test'];
   if (c.playlist) return ['cancion', 'Una playlist'];
   if (c.album) return ['foto', 'Un álbum'];
@@ -660,6 +673,61 @@ function test(preguntas){
   return box;
 }
 
+function puzle(cfg){
+  const C = cfg.cols, F = cfg.filas, N = C * F;
+  const box = el('div', 'puzle');
+  const ayuda = el('p', 'puzle-ayuda', 'Toca dos piezas para cambiarlas de sitio');
+  const tab = el('div', 'puzle-tab');
+  tab.style.gridTemplateColumns = 'repeat(' + C + ', 1fr)';
+  tab.style.aspectRatio = C + ' / ' + F;
+  let orden = [...Array(N).keys()];
+  do { for (let i = N - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [orden[i], orden[j]] = [orden[j], orden[i]]; } }
+  while (orden.filter((v, i) => v === i).length > 2);
+  let sel = null, hecho = false, movs = 0;
+  const cont = el('p', 'puzle-cont', '');
+  const piezas = [];
+  const pinta = () => {
+    piezas.forEach((b, pos) => {
+      const k = orden[pos], x = k % C, y = Math.floor(k / C);
+      b.style.backgroundPosition = (x * 100 / (C - 1)) + '% ' + (y * 100 / (F - 1)) + '%';
+      b.classList.toggle('ok', k === pos);
+      b.classList.toggle('sel', sel === pos);
+    });
+    const bien = orden.filter((v, i) => v === i).length;
+    cont.textContent = hecho ? '' : bien + ' de ' + N + ' piezas en su sitio';
+  };
+  for (let pos = 0; pos < N; pos++){
+    const b = el('button', 'puzle-pieza'); b.type = 'button';
+    b.style.backgroundImage = 'url(' + cfg.imagen + ')';
+    b.style.backgroundSize = (C * 100) + '% ' + (F * 100) + '%';
+    b.setAttribute('aria-label', 'Pieza ' + (pos + 1));
+    b.addEventListener('click', () => {
+      if (hecho) return;
+      if (sel === null){ sel = pos; }
+      else if (sel === pos){ sel = null; }
+      else {
+        [orden[sel], orden[pos]] = [orden[pos], orden[sel]]; sel = null; movs++;
+        if (orden.every((v, i) => v === i)){
+          hecho = true; pinta(); tab.classList.add('hecho'); ayuda.remove();
+          const r = tab.getBoundingClientRect();
+          setTimeout(() => {
+            confeti(r.left + r.width / 2, r.top + r.height / 2, true, true);
+            const fin = el('div', 'quiz-fin');
+            fin.append(svgIcon('heart'), el('b', null, cfg.final), el('span', 'quiz-firma', 'En ' + movs + ' movimientos'));
+            box.appendChild(fin);
+          }, 350);
+          return;
+        }
+      }
+      pinta();
+    });
+    piezas.push(b); tab.appendChild(b);
+  }
+  box.append(ayuda, tab, cont);
+  pinta();
+  return box;
+}
+
 function abrirModal(d, boton){
   ultimoBoton = boton;
   const c = CONTENIDO[d] || {};
@@ -676,6 +744,7 @@ function abrirModal(d, boton){
     m.appendChild(img); mBody.appendChild(m);
   }
   if (c.quiz) mBody.appendChild(test(c.quiz));
+  if (c.puzle) mBody.appendChild(puzle(c.puzle));
   if (c.album) mBody.appendChild(album(c.album, d));
   if (c.playlist){
     const k = el('div', 'plist');
