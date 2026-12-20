@@ -249,6 +249,9 @@ h1 em{font-style:italic;font-weight:600;color:var(--green)}
 .puzle-tab.hecho .puzle-pieza{border-radius:0;box-shadow:none;cursor:default}
 .puzle-pieza:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 .puzle-cont{margin:0;text-align:center;font-family:var(--hand);font-size:1.4rem;color:var(--green)}
+.record{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(31,107,74,.1);color:var(--green-deep);font-weight:700;font-size:.9rem}
+.record.nuevo{background:var(--gold);color:#3a2208;animation:pop .5s cubic-bezier(.2,.9,.3,1.4)}
+.quiz-fin .link{width:100%;margin-top:6px;border:0;cursor:pointer;font:700 1rem var(--body)}
 canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;pointer-events:none}
 
 @media (min-width:720px){
@@ -364,7 +367,7 @@ const CONTENIDO = {
   18:{titulo:'Pista Navideña', mensaje:'¿Desde cuándo huele tan bien en nuestro salón?', etiqueta:['pista','Una pista']},
   19:{titulo:'¿Pero estos dos monitos? 🐒', imagen:'fotos/dia-19.jpg'},
   20:{titulo:'Otro cumple a tu lado', mensaje:"Buenos días, princesa:\n\nUn añito más me despierto a tu lado el día de mi cumple. Y aunque esté muy visto, quiero decirte que de verdad siento que el mejor regalo para mí es este.\n\nContigo estoy aprendiendo a valorar detalles que antes me parecían insignificantes, y creo que estoy viviendo la vida más plenamente. De verdad que sí. Esa pausa, esa forma de vivir la vida que me has enseñado, me hace cada día más feliz, y eres el mejor puto regalo que podría haberme hecho el universo.\n\nSé que en estas cartas siempre te digo lo mismo, pero es que no me imagino la vida sin ti. Ahora que lo pienso, si leyera estas cartas escritas por otra persona, me parecerían súper moñas. Pero, ojo, es que de verdad es lo que siento. Igual no sé expresarlo como quisiera, porque lo que tengo por dentro es una especie de bomba de flores azules y moradas (no sé muy bien por qué) que me explota en la barriga, como una bomba nuclear, siempre que estoy contigo.\n\n¿Suficientemente moña? No lo sé. Pero bueno, pequeña, de verdad que espero pasar este cumpleaños y los del resto de mi vida a tu lado. De hecho, ¿qué coño?: quiero pasar mi cumpleaños y los de todo el mundo el resto de mi vida a tu lado."},
-  21:{titulo:'Un puzzle para pasar un ratito de adviento', puzle:{imagen:'fotos/dia-21.jpg', cols:4, filas:3, final:'¡Lo conseguiste! Así de bien encajamos tú y yo ❤️'}},
+  21:{titulo:'Un puzzle para pasar un ratito de adviento', puzle:{imagen:'fotos/dia-21.jpg', cols:4, filas:3, final:'Muy bien pequeña, así de bien encajan los gordis'}},
   22:{},
   23:{},
   24:{titulo:'Feliz Navidad'}
@@ -673,7 +676,7 @@ function test(preguntas){
   return box;
 }
 
-function puzle(cfg){
+function puzle(cfg, d){
   const C = cfg.cols, F = cfg.filas, N = C * F;
   const box = el('div', 'puzle');
   const ayuda = el('p', 'puzle-ayuda', 'Toca dos piezas para cambiarlas de sitio');
@@ -712,8 +715,17 @@ function puzle(cfg){
           const r = tab.getBoundingClientRect();
           setTimeout(() => {
             confeti(r.left + r.width / 2, r.top + r.height / 2, true, true);
+            const clave = 'chachukalendario-record-puzle-' + d;
+            let prev = null;
+            try { prev = parseInt(localStorage.getItem(clave), 10); if (isNaN(prev)) prev = null; } catch (e) {}
+            const nuevo = prev === null || movs < prev;
+            if (nuevo){ try { localStorage.setItem(clave, String(movs)); } catch (e) {} }
             const fin = el('div', 'quiz-fin');
             fin.append(svgIcon('heart'), el('b', null, cfg.final), el('span', 'quiz-firma', 'En ' + movs + ' movimientos'));
+            fin.appendChild(nuevo ? el('span', 'record nuevo', '🏆 ¡Nuevo récord!') : el('span', 'record', 'Tu récord: ' + prev + ' movimientos'));
+            const otra = el('button', 'link'); otra.type = 'button'; otra.textContent = 'Jugar otra vez';
+            otra.addEventListener('click', () => { box.replaceWith(puzle(cfg, d)); });
+            fin.appendChild(otra);
             box.appendChild(fin);
           }, 350);
           return;
@@ -744,7 +756,7 @@ function abrirModal(d, boton){
     m.appendChild(img); mBody.appendChild(m);
   }
   if (c.quiz) mBody.appendChild(test(c.quiz));
-  if (c.puzle) mBody.appendChild(puzle(c.puzle));
+  if (c.puzle) mBody.appendChild(puzle(c.puzle, d));
   if (c.album) mBody.appendChild(album(c.album, d));
   if (c.playlist){
     const k = el('div', 'plist');
