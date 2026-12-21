@@ -259,7 +259,10 @@ h1 em{font-style:italic;font-weight:600;color:var(--green)}
 .rasca-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;border-radius:18px;background:var(--green-deep);box-shadow:0 16px 30px -18px rgba(19,69,49,.9)}
 .rasca-celda{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--paper)}
 .rasca-premio{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:4px;padding:6px;text-align:center}
-.rasca-emoji{font-size:clamp(1.6rem,8vw,2.2rem);line-height:1}
+.rasca-ico{display:block;width:44%;max-width:46px;color:var(--red)}
+.rasca-ico svg,.vale-ico svg{display:block;width:100%;height:auto}
+.rasca-celda.ganadora .rasca-ico{color:var(--green)}
+.vale-ico{display:block;width:48px}
 .rasca-txt{font-size:.72rem;font-weight:700;line-height:1.15;color:var(--ink)}
 .rasca-capa{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .4s ease}
 .rasca-capa.fuera{opacity:0;pointer-events:none}
@@ -385,7 +388,7 @@ const CONTENIDO = {
   19:{titulo:'¿Pero estos dos monitos? 🐒', imagen:'fotos/dia-19.jpg'},
   20:{titulo:'Otro cumple a tu lado', mensaje:"Buenos días, princesa:\n\nUn añito más me despierto a tu lado el día de mi cumple. Y aunque esté muy visto, quiero decirte que de verdad siento que el mejor regalo para mí es este.\n\nContigo estoy aprendiendo a valorar detalles que antes me parecían insignificantes, y creo que estoy viviendo la vida más plenamente. De verdad que sí. Esa pausa, esa forma de vivir la vida que me has enseñado, me hace cada día más feliz, y eres el mejor puto regalo que podría haberme hecho el universo.\n\nSé que en estas cartas siempre te digo lo mismo, pero es que no me imagino la vida sin ti. Ahora que lo pienso, si leyera estas cartas escritas por otra persona, me parecerían súper moñas. Pero, ojo, es que de verdad es lo que siento. Igual no sé expresarlo como quisiera, porque lo que tengo por dentro es una especie de bomba de flores azules y moradas (no sé muy bien por qué) que me explota en la barriga, como una bomba nuclear, siempre que estoy contigo.\n\n¿Suficientemente moña? No lo sé. Pero bueno, pequeña, de verdad que espero pasar este cumpleaños y los del resto de mi vida a tu lado. De hecho, ¿qué coño?: quiero pasar mi cumpleaños y los de todo el mundo el resto de mi vida a tu lado."},
   21:{titulo:'Un puzzle para pasar un ratito de adviento', puzle:{imagen:'fotos/dia-21.jpg', cols:4, filas:3, final:'Muy bien pequeña, así de bien encajan los gordis'}},
-  22:{titulo:'¡Rasca y gana!', rasca:{"premios": [{"id": "uber", "e": "🍔", "t": "Cena de Uber Eats", "n": 3}, {"id": "dolo", "e": "🏔️", "t": "Viaje a las Dolomitas", "n": 2}, {"id": "noel", "e": "🎅", "t": "Conocer a Papá Noel", "n": 2}, {"id": "chachuka", "e": "🍳", "t": "Chachuka para cenar", "n": 1}, {"id": "tj", "e": "💋", "t": "Un besito de TJ Shorts", "n": 1}], "figuras": ["🎄", "🧦", "❄️", "🕯️", "bola", "🎁", "🔔", "🦌", "⛄"], "gana": "uber", "vale": "Vale por una cena de Uber Eats: eliges tú lo que quieras y invito yo. Canjeable hoy."}},
+  22:{titulo:'¡Rasca y gana!', rasca:{"premios": [{"id": "uber", "e": "burger", "t": "Cena de Uber Eats", "n": 3}, {"id": "dolo", "e": "monte", "t": "Viaje a las Dolomitas", "n": 2}, {"id": "noel", "e": "gorro", "t": "Conocer a Papá Noel", "n": 2}, {"id": "chachuka", "e": "sarten", "t": "Chachuka para cenar", "n": 1}, {"id": "tj", "e": "beso", "t": "Un besito de TJ Shorts", "n": 1}], "figuras": ["arbol", "calcetin", "copo", "vela", "bola", "regalo", "campana", "estrella", "baston"], "gana": "uber", "vale": "Vale por una cena de Uber Eats: eliges tú lo que quieras y invito yo. Canjeable hoy."}},
   23:{},
   24:{titulo:'Feliz Navidad'}
 };
@@ -758,6 +761,10 @@ function puzle(cfg, d){
   return box;
 }
 
+const ICONOS_RASCA = {"arbol": "M12 2.5l5 6h-3l4.5 5h-3l4.5 5.5h-16l4.5-5.5h-3l4.5-5h-3z M12 19v3", "calcetin": "M8.5 3h7v8.5l3.2 3.2a3.2 3.2 0 0 1-4.5 4.5L9.4 14.6A3 3 0 0 1 8.5 12.4z M8.5 6.5h7", "copo": "M12 2v20 M3.3 7l17.4 10 M3.3 17l17.4-10 M9.4 3.6L12 6.2l2.6-2.6 M9.4 20.4L12 17.8l2.6 2.6 M4 10.6l3.5-.9-.9-3.6 M20 13.4l-3.5.9.9 3.6 M4 13.4l3.5.9-.9 3.6 M20 10.6l-3.5-.9.9-3.6", "vela": "M8.5 10.5h7V21h-7z M12 10.5V8 M12 8c-1.6-1.4-1.3-3.4 0-5.5 1.3 2.1 1.6 4.1 0 5.5z M8.5 14h7", "bola": "M12 20.5a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13z M10.3 7.5V5.2h3.4v2.3 M12 5.2V3 M5.8 12.5q6.2 2.6 12.4 0", "regalo": "M4.5 10.5h15V21h-15z M3.5 7h17v3.5h-17z M12 7v14 M12 7c-1.2-3.2-5.5-4.2-5.5-1.6C6.5 7 11 7 12 7zm0 0c1.2-3.2 5.5-4.2 5.5-1.6C17.5 7 13 7 12 7z", "campana": "M6 17v-5.5a6 6 0 0 1 12 0V17l1.8 2.2H4.2z M10 21.2a2 2 0 0 0 4 0 M12 5.5V3", "estrella": "M12 2.8l2.7 5.6 6.1.8-4.4 4.2 1.1 6.1L12 16.6l-5.5 2.9 1.1-6.1-4.4-4.2 6.1-.8z", "baston": "M14.5 21.5V8a3.5 3.5 0 0 0-7 0v1.5 M14.5 11.5l-1.2 2.6 M14.5 15.5l-1.2 2.6 M14.4 7.2l-2.2 1.8 M9.2 5.2l.9 2.4", "burger": "M4 11a8 5.8 0 0 1 16 0z M3.5 14h17 M4.5 16.8h15a2.2 2.2 0 0 1-2.2 2.2H6.7a2.2 2.2 0 0 1-2.2-2.2z M9 8.2h.01 M12 7.4h.01 M15 8.2h.01", "monte": "M2 20.5l7.2-12.5 4 6.5 3-4.2 5.8 10.2z M7.3 11.2l1.9 1.4 1.7-1.6", "gorro": "M4.5 17.5C6 10 9.5 5.5 15 5.5c2.4 0 3.8 2.3 4 5.2 M3.5 17.5h14v3h-14z M19.2 12.4a1.7 1.7 0 1 0 0 .01", "sarten": "M9 19.5a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M13.4 9.3L21 3.8 M9 15.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", "beso": "M2.8 12c3-4.2 5.2-5.4 7.3-4.3L12 8.8l1.9-1.1c2.1-1.1 4.3.1 7.3 4.3-3 4.2-6.1 6.2-9.2 6.2S5.8 16.2 2.8 12z M2.8 12c3 1.2 6 1.8 9.2 1.8s6.2-.6 9.2-1.8"};
+function iconoRasca(n, color, grosor){
+  return '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="' + color + '" stroke-width="' + (grosor || 1.6) + '" stroke-linecap="round" stroke-linejoin="round"><path d="' + ICONOS_RASCA[n] + '"/></svg>';
+}
 function rasca(cfg, d){
   const box = el('div', 'rasca');
   const cab = el('div', 'rasca-cab');
@@ -772,7 +779,8 @@ function rasca(cfg, d){
   celdas.forEach((p, i) => {
     const c = el('div', 'rasca-celda');
     const fondo = el('div', 'rasca-premio');
-    fondo.append(el('span', 'rasca-emoji', p.e), el('span', 'rasca-txt', p.t));
+    const ic = el('span', 'rasca-ico'); ic.innerHTML = iconoRasca(p.e, 'currentColor', 1.7);
+    fondo.append(ic, el('span', 'rasca-txt', p.t));
     const cv = document.createElement('canvas'); cv.className = 'rasca-capa';
     c.append(fondo, cv); grid.appendChild(c); cajas.push(c);
     let destapada = false, pintando = false, ult = null, ctx2 = null, w = 0, h = 0;
@@ -785,18 +793,11 @@ function rasca(cfg, d){
       ctx2.fillStyle = g; ctx2.fillRect(0, 0, w, h);
       ctx2.fillStyle = 'rgba(255,255,255,.35)';
       for (let k = 0; k < 40; k++){ ctx2.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
-      ctx2.font = Math.round(Math.min(w, h) * .5) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-      ctx2.textAlign = 'center'; ctx2.textBaseline = 'middle'; ctx2.fillStyle = '#000';
       const fig = cfg.figuras[i % cfg.figuras.length];
-      if (fig === 'bola'){
-        const R = Math.min(w, h) * .24, cx = w / 2, cy = h / 2 + R * .2;
-        ctx2.fillStyle = '#c9a24a'; ctx2.fillRect(cx - R * .28, cy - R * 1.28, R * .56, R * .36);
-        ctx2.strokeStyle = '#a8842f'; ctx2.lineWidth = 2; ctx2.beginPath(); ctx2.arc(cx, cy - R * 1.42, R * .16, 0, 6.283); ctx2.stroke();
-        const gb = ctx2.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R);
-        gb.addColorStop(0, '#ff8a94'); gb.addColorStop(.5, '#d9303f'); gb.addColorStop(1, '#8f1f2b');
-        ctx2.fillStyle = gb; ctx2.beginPath(); ctx2.arc(cx, cy, R, 0, 6.283); ctx2.fill();
-        ctx2.strokeStyle = 'rgba(255,230,170,.9)'; ctx2.lineWidth = R * .14; ctx2.beginPath(); ctx2.ellipse(cx, cy, R * .98, R * .3, 0, 0, 6.283); ctx2.stroke();
-      } else ctx2.fillText(fig, w / 2, h / 2 + 2);
+      const tono = ['bola', 'estrella', 'campana'].includes(fig) ? '#b8902f' : (i % 2 ? '#c62f3c' : '#1f6b4a');
+      const img = new Image();
+      img.onload = () => { const S = Math.min(w, h) * .46; if (!destapada) { ctx2.globalCompositeOperation = 'source-over'; ctx2.globalAlpha = .85; ctx2.drawImage(img, (w - S) / 2, (h - S) / 2, S, S); ctx2.globalAlpha = 1; } };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconoRasca(fig, tono, 1.4));
       return true;
     };
     const destapa = () => {
@@ -812,7 +813,7 @@ function rasca(cfg, d){
           pie.textContent = '¡Tres iguales! Has ganado…';
           const v = el('div', 'vale');
           const izq = el('div', 'vale-izq'); izq.append(el('span', 'vale-sello', 'PREMIO'), el('p', null, cfg.vale));
-          const der = el('div', 'vale-der uber'); der.append(el('span', 'vale-emoji', '🍔'), el('span', null, 'Nº ' + String(d).padStart(2, '0')));
+          const der = el('div', 'vale-der uber'); const icv = el('span', 'vale-ico'); icv.innerHTML = iconoRasca('burger', '#fffaf3', 1.5); der.append(icv, el('span', null, 'Nº ' + String(d).padStart(2, '0')));
           v.append(izq, der); box.appendChild(v);
           setTimeout(() => v.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'nearest'}), 300);
         }, 450);
