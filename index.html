@@ -252,6 +252,22 @@ h1 em{font-style:italic;font-weight:600;color:var(--green)}
 .record{display:inline-block;padding:6px 14px;border-radius:999px;background:rgba(31,107,74,.1);color:var(--green-deep);font-weight:700;font-size:.9rem}
 .record.nuevo{background:var(--gold);color:#3a2208;animation:pop .5s cubic-bezier(.2,.9,.3,1.4)}
 .quiz-fin .link{width:100%;margin-top:6px;border:0;cursor:pointer;font:700 1rem var(--body)}
+.rasca{display:grid;gap:14px}
+.rasca-cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 16px;border-radius:16px;background:var(--red);color:#fff}
+.rasca-cab b{font-family:var(--display);font-weight:800;letter-spacing:.08em;font-size:1.15rem}
+.rasca-cab span{font-size:.85rem;opacity:.9}
+.rasca-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;border-radius:18px;background:var(--green-deep);box-shadow:0 16px 30px -18px rgba(19,69,49,.9)}
+.rasca-celda{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:var(--paper)}
+.rasca-premio{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:4px;padding:6px;text-align:center}
+.rasca-emoji{font-size:clamp(1.6rem,8vw,2.2rem);line-height:1}
+.rasca-txt{font-size:.72rem;font-weight:700;line-height:1.15;color:var(--ink)}
+.rasca-capa{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .4s ease}
+.rasca-capa.fuera{opacity:0;pointer-events:none}
+.rasca-celda.ganadora{box-shadow:0 0 0 3px var(--gold), 0 0 18px rgba(233,178,76,.9);animation:pop .5s cubic-bezier(.2,.9,.3,1.4)}
+.rasca-celda.ganadora .rasca-premio{background:#fff4d6}
+.rasca-pie{margin:0;text-align:center;font-family:var(--hand);font-size:1.5rem;color:var(--green)}
+.vale-der.uber{background:var(--green-deep)}
+.vale-emoji{font-size:2.6rem;line-height:1}
 canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;pointer-events:none}
 
 @media (min-width:720px){
@@ -338,6 +354,7 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
    playlist:     {nombre, url}  vinilo grande que gira y abre la lista (colaborativa)
    quiz:         [{p, op:[...], ok:[índices correctos], revela?, firma?}]  test; ok:[] = ninguna vale y al final sale 'revela'
    puzle:        {imagen, cols, filas, final}  puzle de intercambiar piezas
+   rasca:        {premios:[{id,e,t,n}], figuras, gana, vale}  rasca y gana; 3 iguales del premio 'gana' = premio
    vale:         texto del vale (tarjeta tipo cupón)
    valeIcono:    'palomitas' para la versión de entrada de cine
    cancion:      {nombre, artista, url}  tarjeta de canción con botón a Spotify
@@ -368,7 +385,7 @@ const CONTENIDO = {
   19:{titulo:'¿Pero estos dos monitos? 🐒', imagen:'fotos/dia-19.jpg'},
   20:{titulo:'Otro cumple a tu lado', mensaje:"Buenos días, princesa:\n\nUn añito más me despierto a tu lado el día de mi cumple. Y aunque esté muy visto, quiero decirte que de verdad siento que el mejor regalo para mí es este.\n\nContigo estoy aprendiendo a valorar detalles que antes me parecían insignificantes, y creo que estoy viviendo la vida más plenamente. De verdad que sí. Esa pausa, esa forma de vivir la vida que me has enseñado, me hace cada día más feliz, y eres el mejor puto regalo que podría haberme hecho el universo.\n\nSé que en estas cartas siempre te digo lo mismo, pero es que no me imagino la vida sin ti. Ahora que lo pienso, si leyera estas cartas escritas por otra persona, me parecerían súper moñas. Pero, ojo, es que de verdad es lo que siento. Igual no sé expresarlo como quisiera, porque lo que tengo por dentro es una especie de bomba de flores azules y moradas (no sé muy bien por qué) que me explota en la barriga, como una bomba nuclear, siempre que estoy contigo.\n\n¿Suficientemente moña? No lo sé. Pero bueno, pequeña, de verdad que espero pasar este cumpleaños y los del resto de mi vida a tu lado. De hecho, ¿qué coño?: quiero pasar mi cumpleaños y los de todo el mundo el resto de mi vida a tu lado."},
   21:{titulo:'Un puzzle para pasar un ratito de adviento', puzle:{imagen:'fotos/dia-21.jpg', cols:4, filas:3, final:'Muy bien pequeña, así de bien encajan los gordis'}},
-  22:{},
+  22:{titulo:'¡Rasca y gana!', rasca:{"premios": [{"id": "uber", "e": "🍔", "t": "Cena de Uber Eats", "n": 3}, {"id": "dolo", "e": "🏔️", "t": "Viaje a las Dolomitas", "n": 2}, {"id": "noel", "e": "🎅", "t": "Conocer a Papá Noel", "n": 2}, {"id": "chachuka", "e": "🍳", "t": "Chachuka para cenar", "n": 1}, {"id": "tj", "e": "💋", "t": "Un besito de TJ Shorts", "n": 1}], "figuras": ["🎄", "🧦", "❄️", "🕯️", "bola", "🎁", "🔔", "🦌", "⛄"], "gana": "uber", "vale": "Vale por una cena de Uber Eats: eliges tú lo que quieras y invito yo. Canjeable hoy."}},
   23:{},
   24:{titulo:'Feliz Navidad'}
 };
@@ -376,6 +393,7 @@ const CONTENIDO = {
 /* Tipo del día según lo que tenga, para el icono y la etiqueta */
 function tipoDe(c){
   if (c.etiqueta) return c.etiqueta;
+  if (c.rasca) return ['vale', 'Un rasca y gana'];
   if (c.puzle) return ['puzle', 'Un puzle'];
   if (c.quiz) return ['quiz', 'Un test'];
   if (c.playlist) return ['cancion', 'Una playlist'];
@@ -740,6 +758,92 @@ function puzle(cfg, d){
   return box;
 }
 
+function rasca(cfg, d){
+  const box = el('div', 'rasca');
+  const cab = el('div', 'rasca-cab');
+  cab.append(el('b', null, 'RASCA Y GANA'), el('span', null, 'Consigue 3 premios iguales'));
+  const grid = el('div', 'rasca-grid');
+  let celdas = [];
+  cfg.premios.forEach(p => { for (let i = 0; i < p.n; i++) celdas.push(p); });
+  for (let i = celdas.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [celdas[i], celdas[j]] = [celdas[j], celdas[i]]; }
+  const pie = el('p', 'rasca-pie', 'Rasca con el dedo las figuritas');
+  const vistos = {}; let ganado = false;
+  const cajas = [];
+  celdas.forEach((p, i) => {
+    const c = el('div', 'rasca-celda');
+    const fondo = el('div', 'rasca-premio');
+    fondo.append(el('span', 'rasca-emoji', p.e), el('span', 'rasca-txt', p.t));
+    const cv = document.createElement('canvas'); cv.className = 'rasca-capa';
+    c.append(fondo, cv); grid.appendChild(c); cajas.push(c);
+    let destapada = false, pintando = false, ult = null, ctx2 = null, w = 0, h = 0;
+    const prepara = () => {
+      const r = c.getBoundingClientRect(); if (!r.width) return false;
+      const dpr = window.devicePixelRatio || 1; w = r.width; h = r.height;
+      cv.width = w * dpr; cv.height = h * dpr; ctx2 = cv.getContext('2d'); ctx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const g = ctx2.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#d9d4cc'); g.addColorStop(.45, '#f4f1ec'); g.addColorStop(.55, '#c9c3ba'); g.addColorStop(1, '#ebe6de');
+      ctx2.fillStyle = g; ctx2.fillRect(0, 0, w, h);
+      ctx2.fillStyle = 'rgba(255,255,255,.35)';
+      for (let k = 0; k < 40; k++){ ctx2.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
+      ctx2.font = Math.round(Math.min(w, h) * .5) + 'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      ctx2.textAlign = 'center'; ctx2.textBaseline = 'middle'; ctx2.fillStyle = '#000';
+      const fig = cfg.figuras[i % cfg.figuras.length];
+      if (fig === 'bola'){
+        const R = Math.min(w, h) * .24, cx = w / 2, cy = h / 2 + R * .2;
+        ctx2.fillStyle = '#c9a24a'; ctx2.fillRect(cx - R * .28, cy - R * 1.28, R * .56, R * .36);
+        ctx2.strokeStyle = '#a8842f'; ctx2.lineWidth = 2; ctx2.beginPath(); ctx2.arc(cx, cy - R * 1.42, R * .16, 0, 6.283); ctx2.stroke();
+        const gb = ctx2.createRadialGradient(cx - R * .35, cy - R * .4, R * .1, cx, cy, R);
+        gb.addColorStop(0, '#ff8a94'); gb.addColorStop(.5, '#d9303f'); gb.addColorStop(1, '#8f1f2b');
+        ctx2.fillStyle = gb; ctx2.beginPath(); ctx2.arc(cx, cy, R, 0, 6.283); ctx2.fill();
+        ctx2.strokeStyle = 'rgba(255,230,170,.9)'; ctx2.lineWidth = R * .14; ctx2.beginPath(); ctx2.ellipse(cx, cy, R * .98, R * .3, 0, 0, 6.283); ctx2.stroke();
+      } else ctx2.fillText(fig, w / 2, h / 2 + 2);
+      return true;
+    };
+    const destapa = () => {
+      if (destapada) return; destapada = true;
+      cv.classList.add('fuera'); c.classList.add('vista');
+      vistos[p.id] = (vistos[p.id] || 0) + 1;
+      if (!ganado && p.id === cfg.gana && vistos[p.id] >= 3){
+        ganado = true;
+        cajas.forEach((cc, k) => { if (celdas[k].id === cfg.gana) cc.classList.add('ganadora'); });
+        setTimeout(() => {
+          const r = grid.getBoundingClientRect();
+          confeti(r.left + r.width / 2, r.top + r.height / 2, true, true);
+          pie.textContent = '¡Tres iguales! Has ganado…';
+          const v = el('div', 'vale');
+          const izq = el('div', 'vale-izq'); izq.append(el('span', 'vale-sello', 'PREMIO'), el('p', null, cfg.vale));
+          const der = el('div', 'vale-der uber'); der.append(el('span', 'vale-emoji', '🍔'), el('span', null, 'Nº ' + String(d).padStart(2, '0')));
+          v.append(izq, der); box.appendChild(v);
+          setTimeout(() => v.scrollIntoView({behavior: reduce ? 'auto' : 'smooth', block: 'nearest'}), 300);
+        }, 450);
+      }
+    };
+    const raya = (x, y) => {
+      ctx2.globalCompositeOperation = 'destination-out';
+      ctx2.lineWidth = Math.max(26, w * .28); ctx2.lineCap = 'round'; ctx2.lineJoin = 'round';
+      ctx2.beginPath(); ctx2.moveTo(ult ? ult.x : x, ult ? ult.y : y); ctx2.lineTo(x, y); ctx2.stroke();
+      ult = {x, y};
+    };
+    const cuanto = () => {
+      const dpr = window.devicePixelRatio || 1;
+      const data = ctx2.getImageData(0, 0, cv.width, cv.height).data; let vacios = 0, tot = 0;
+      for (let k = 3; k < data.length; k += 4 * 24){ tot++; if (data[k] < 40) vacios++; }
+      return vacios / tot;
+    };
+    const punto = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+    cv.addEventListener('pointerdown', e => {
+      if (destapada) return; if (!ctx2 && !prepara()) return;
+      pintando = true; ult = null; cv.setPointerCapture(e.pointerId); const q = punto(e); raya(q.x, q.y); e.preventDefault();
+    });
+    cv.addEventListener('pointermove', e => { if (!pintando || destapada) return; const q = punto(e); raya(q.x, q.y); e.preventDefault(); });
+    const suelta = () => { if (!pintando) return; pintando = false; ult = null; if (cuanto() > .42) destapa(); };
+    cv.addEventListener('pointerup', suelta); cv.addEventListener('pointercancel', suelta);
+    requestAnimationFrame(() => requestAnimationFrame(prepara));
+  });
+  box.append(cab, grid, pie);
+  return box;
+}
+
 function abrirModal(d, boton){
   ultimoBoton = boton;
   const c = CONTENIDO[d] || {};
@@ -756,6 +860,7 @@ function abrirModal(d, boton){
     m.appendChild(img); mBody.appendChild(m);
   }
   if (c.quiz) mBody.appendChild(test(c.quiz));
+  if (c.rasca) mBody.appendChild(rasca(c.rasca, d));
   if (c.puzle) mBody.appendChild(puzle(c.puzle, d));
   if (c.album) mBody.appendChild(album(c.album, d));
   if (c.playlist){
