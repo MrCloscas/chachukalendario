@@ -1208,7 +1208,7 @@ let volumenFijo = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navi
 /* Audio final. En iPhone un reproductor no puede arrancar solo, sin un toque: allí el audio se descarga y se
    descodifica al empezar, y sale por el mismo Web Audio que ya está en marcha con la canción. */
 const CANCION = cancion.getAttribute('src');
-let finalBuffer = null, finalFuente = null, finalEstado = 'no'; /* no | suena | fin | falla */
+let finalBuffer = null, finalFuente = null, finalBoton = 0, finalEstado = 'no'; /* no | suena | fin | falla */
 const despide = new Audio(); despide.preload = 'none'; despide.src = AUDIO_FINAL;
 function cargarFinal(){
   if (!wzGain){ despide.preload = 'auto'; return; }
@@ -1219,6 +1219,7 @@ function cargarFinal(){
 }
 function sonarFinal(){
   finalEstado = 'suena';
+  clearTimeout(finalBoton); finalBoton = setTimeout(() => wzFin.classList.add('on'), 15000); /* «Volver al calendario» a los 15 s */
   const acaba = () => { finalEstado = 'fin'; cancion.pause(); };
   if (wzGain && finalBuffer){
     const f = wzCtx.createBufferSource(); f.buffer = finalBuffer; f.connect(wzCtx.destination);
@@ -1236,7 +1237,7 @@ function sonarFinal(){
   });
 }
 function pararFinal(){
-  finalEstado = 'no'; cancion.onended = null; despide.onended = null; despide.pause();
+  clearTimeout(finalBoton); finalEstado = 'no'; cancion.onended = null; despide.onended = null; despide.pause();
   if (finalFuente){ const f = finalFuente; finalFuente = null; f.stop(); }
 }
 function prepararVolumen(){
@@ -1394,9 +1395,7 @@ function despedida(){
 }
 wzNegro.addEventListener('click', e => {
   if (e.target === wzFin){ cerrarWrapped(); return; }
-  /* el botón solo sale al tocar cuando el audio ya ha terminado */
-  if (finalEstado === 'fin') wzFin.classList.add('on');
-  else if (finalEstado === 'falla') sonarFinal();
+  if (finalEstado === 'falla') sonarFinal();
 });
 
 function desdeHueco(){
