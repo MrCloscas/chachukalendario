@@ -1200,17 +1200,44 @@ function prepararWrapped(){
   });
 }
 /* Volumen de la canción. El iPhone ignora audio.volume, así que allí pasa por Web Audio.
-   Se conecta en el toque de «Te amo princesa…», y solo si el contexto arranca de verdad. */
+   Se conecta al tocar la tarjeta dorada (hacerlo a mitad de canción da un tirón), y solo si el contexto arranca de verdad. */
 let wzCtx = null, wzGain = null;
 /* Ojo: Safari de iPhone devuelve el volumen cambiado y lo deshace un instante después; hay que mirarlo con retraso */
 let volumenFijo = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 (() => { const a = new Audio(); a.volume = .5; setTimeout(() => { if (a.volume > .9) volumenFijo = true; }, 200); })();
-/* El audio final tiene su propio reproductor. El iPhone solo le deja sonar solo si antes se activa en un toque */
+/* Audio final. En iPhone un reproductor no puede arrancar solo, sin un toque: allí el audio se descarga y se
+   descodifica al empezar, y sale por el mismo Web Audio que ya está en marcha con la canción. */
+const CANCION = cancion.getAttribute('src');
+let finalBuffer = null, finalFuente = null, finalEstado = 'no'; /* no | suena | fin | falla */
 const despide = new Audio(); despide.preload = 'none'; despide.src = AUDIO_FINAL;
-function activarDespide(){
-  despide.preload = 'auto'; despide.muted = true;
-  const listo = () => { despide.pause(); try { despide.currentTime = 0; } catch (e) {} despide.muted = false; };
-  const pr = despide.play(); if (pr) pr.then(listo).catch(() => { despide.muted = false; });
+function cargarFinal(){
+  if (!wzGain){ despide.preload = 'auto'; return; }
+  if (finalBuffer) return;
+  fetch(AUDIO_FINAL).then(q => q.arrayBuffer())
+    .then(b => new Promise((ok, mal) => wzCtx.decodeAudioData(b, ok, mal)))
+    .then(b => { finalBuffer = b; }).catch(() => {});
+}
+function sonarFinal(){
+  finalEstado = 'suena';
+  const acaba = () => { finalEstado = 'fin'; cancion.pause(); };
+  if (wzGain && finalBuffer){
+    const f = wzCtx.createBufferSource(); f.buffer = finalBuffer; f.connect(wzCtx.destination);
+    f.onended = () => { if (finalFuente === f){ finalFuente = null; acaba(); } };
+    finalFuente = f; reanudarVolumen(); f.start();
+    return;
+  }
+  despide.onended = acaba;
+  try { despide.currentTime = 0; } catch (e) {}
+  despide.play().catch(() => {
+    /* último recurso: el reproductor de la canción, que ya está activado */
+    if (finalEstado !== 'suena') return;
+    cancion.pause(); cancion.src = AUDIO_FINAL; volumen(1); cancion.onended = acaba;
+    cancion.play().catch(() => { finalEstado = 'falla'; });
+  });
+}
+function pararFinal(){
+  finalEstado = 'no'; cancion.onended = null; despide.onended = null; despide.pause();
+  if (finalFuente){ const f = finalFuente; finalFuente = null; f.stop(); }
 }
 function prepararVolumen(){
   if (wzGain) { reanudarVolumen(); return; }
@@ -1223,6 +1250,7 @@ function prepararVolumen(){
       if (wzGain || wzCtx.state !== 'running') return;
       const g = wzCtx.createGain(); g.connect(wzCtx.destination);
       wzCtx.createMediaElementSource(cancion).connect(g); wzGain = g;
+      cargarFinal();
     }).catch(() => {});
   } catch (e) {}
 }
@@ -1284,6 +1312,7 @@ function abrirWrapped(){
   const nevando = !wz.hidden;
   wz.hidden = false; if (!nevando) nevar(); wzCallada = false;
   try { cancion.currentTime = 0; } catch (e) {}
+  prepararVolumen(); cargarFinal();
   sonar();
   wzLona.replaceChildren(); wzCine.hidden = true; wzNegro.hidden = true;
   document.documentElement.classList.add('lock');
@@ -1317,7 +1346,7 @@ function diapo(n){
 wzSig.addEventListener('click', () => {
   if (!wzSig.classList.contains('on')) return;
   const p = DIAPOS[wzN];
-  if (p.video && p.video.final){ prepararVolumen(); activarDespide(); }
+  if (p.video && p.video.final){ prepararVolumen(); cargarFinal(); }
   if (p.video) cine(p.video); else diapo(wzN + 1);
 });
 /* Ventana con vídeo: sin controles; solo avanza el botón (o el final del vídeo) */
@@ -1355,20 +1384,19 @@ function despedida(){
   const baja = setInterval(() => {
     if (turno !== wzTurno) { clearInterval(baja); return; }
     const t = performance.now() - t0, k = Math.max(0, 1 - t / FUNDIDO);
-    volumen(k * k);
+    if (cancion.getAttribute('src') === CANCION) volumen(k * k);
     if (!entro && t > FUNDIDO - 1400){
-      entro = true; cerrarCine();
-      despide.muted = false; try { despide.currentTime = 0; } catch (e) {}
-      despide.onended = () => wzFin.classList.add('on');
-      despide.play().catch(() => wzFin.classList.add('on'));
+      entro = true; cerrarCine(); sonarFinal();
     }
-    if (!k){ clearInterval(baja); cancion.pause(); }
+    /* por Web Audio la canción sigue corriendo a volumen cero: así el iPhone no da la sesión de sonido por terminada */
+    if (!k || cancion.getAttribute('src') !== CANCION){ clearInterval(baja); if (!finalFuente && cancion.getAttribute('src') === CANCION) cancion.pause(); }
   }, 50);
 }
 wzNegro.addEventListener('click', e => {
   if (e.target === wzFin){ cerrarWrapped(); return; }
-  if (wzCine.hidden && despide.paused && !despide.ended) despide.play().catch(() => {});
-  wzFin.classList.add('on');
+  /* el botón solo sale al tocar cuando el audio ya ha terminado */
+  if (finalEstado === 'fin') wzFin.classList.add('on');
+  else if (finalEstado === 'falla') sonarFinal();
 });
 
 function desdeHueco(){
@@ -1444,7 +1472,7 @@ wzVelo.addEventListener('click', e => { if (e.target === wzVelo || (wzFicha.clas
 function cerrarWrapped(){
   if (wzElegida) return;
   wzTurno++; cerrarCine(); wzSig.classList.remove('on');
-  cancion.pause(); despide.pause(); despide.onended = null; volumen(1);
+  pararFinal(); cancion.pause(); volumen(1);
   wz.classList.remove('on');
   const capa = document.getElementById('apagon');
   capa.hidden = true;
@@ -1453,6 +1481,7 @@ function cerrarWrapped(){
   document.documentElement.classList.remove('lock');
   const fin = () => {
     wz.hidden = true; wzNegro.hidden = true; wzNegro.classList.remove('on');
+    if (cancion.getAttribute('src') !== CANCION) cancion.src = CANCION;
   };
   reduce ? fin() : setTimeout(fin, 500);
 }
