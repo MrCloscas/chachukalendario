@@ -385,6 +385,7 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
   </button>
   <div class="apagon-wrapped" id="apagon-wrapped" hidden></div>
 </div>
+<audio id="voz-final" src="audios/final-voz.mp3" preload="auto"></audio>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script>
@@ -1044,6 +1045,8 @@ document.getElementById('apagon-card').addEventListener('click', () => {
   card.classList.add('arriba');
   const w = document.getElementById('apagon-wrapped');
   w.replaceChildren();
+  const voz = document.getElementById('voz-final');
+  try { voz.currentTime = 0; voz.volume = 1; voz.play().catch(() => {}); } catch (e) {}
   if (CANCION_FINAL){
     const f = document.createElement('iframe');
     f.className = 'apagon-spotify';
