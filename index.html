@@ -282,6 +282,19 @@ h1 em{font-style:italic;font-weight:600;color:var(--green)}
 .wr-pie{position:relative;font-size:.9rem;font-weight:600}
 .wrapped[aria-disabled="true"]{filter:saturate(.75)}
 .wrapped:focus-visible{outline:3px solid var(--red);outline-offset:4px}
+.lights span.off{animation:none;opacity:.18;background:#6d625a;box-shadow:none}
+.lights span.flick{animation:none;opacity:1}
+body.en-apagon .lights{position:relative;z-index:960}
+.apagon{position:fixed;inset:0;z-index:950;background:#000;opacity:0;display:grid;place-items:center;padding:24px;transition:opacity .25s linear}
+.apagon[hidden]{display:none}
+.apagon-card{position:relative;overflow:hidden;display:grid;gap:8px;width:min(100%,360px);padding:28px 24px;border:0;border-radius:24px;text-align:left;cursor:pointer;color:#3a2608;
+  background:linear-gradient(135deg,#f7dc8c 0%,#d9a645 35%,#f6d98a 55%,#b9862f 100%);box-shadow:0 0 60px -10px rgba(233,178,76,.6);
+  opacity:0;transform:scale(.92) translateY(10px);transition:opacity 1.6s ease, transform 1.6s ease;pointer-events:none}
+.apagon-card.on{opacity:1;transform:none;pointer-events:auto}
+.apagon-card::before{content:"";position:absolute;inset:8px;border-radius:17px;border:1px solid rgba(255,248,225,.7)}
+.apagon-card .wr-tit{font-size:2.2rem}
+.apagon-wrapped{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-family:var(--hand);font-size:2rem;text-align:center;padding:24px}
+.apagon-wrapped[hidden]{display:none}
 canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;pointer-events:none}
 
 @media (min-width:720px){
@@ -359,6 +372,16 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
   </div>
 </div>
 
+<div class="apagon" id="apagon" hidden>
+  <button class="apagon-card" id="apagon-card" type="button">
+    <span class="wr-brillo" aria-hidden="true"></span>
+    <span class="wr-top">Chachukalendario · 24 días</span>
+    <span class="wr-tit">Tu Wrapped navideño de 2026</span>
+    <span class="wr-pie">Toca para empezar ✨</span>
+  </button>
+  <div class="apagon-wrapped" id="apagon-wrapped" hidden></div>
+</div>
+<audio id="musica-final" src="audios/wrapped.mp3" preload="auto"></audio>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script>
@@ -437,6 +460,7 @@ const TITULOS = {vale:'Un vale para ti', cancion:'Una canción para ti', pista:'
    ============================================================ */
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function diaActual(){
+  if (location.hash === '#apagon') return 25;
   const m = location.hash.match(/^#dia-(\d{1,2})$/);
   if (m) return parseInt(m[1], 10);
   const n = new Date();
@@ -446,7 +470,7 @@ function diaActual(){
 /* El 24 es el regalo grande: se abre el 25 de diciembre a las 00:01 */
 function abierta(d, hoy){
   if (d !== 24) return d <= hoy;
-  if (/^#dia-\d+$/.test(location.hash)) return hoy >= 25;
+  if (/^#dia-\d+$/.test(location.hash) || location.hash === '#apagon') return hoy >= 25;
   return new Date() >= new Date(ANIO, 11, 25, 0, 1);
 }
 function fechaLarga(d){
@@ -867,7 +891,7 @@ function rasca(cfg, d){
 }
 
 function abrirModal(d, boton){
-  ultimoBoton = boton;
+  ultimoBoton = boton; diaAbierto = d;
   const c = CONTENIDO[d] || {};
   const [tipo, etiqueta] = tipoDe(c);
   document.getElementById('m-num').textContent = d;
@@ -954,8 +978,10 @@ function abrirModal(d, boton){
   requestAnimationFrame(() => modal.classList.add('on'));
   document.getElementById('m-close').focus({preventScroll:true});
 }
+let diaAbierto = 0;
 function cerrarModal(){
   if (modal.hidden) return;
+  const lanzar = diaAbierto === 24 && abierta(24, diaActual()) && !apagonHecho();
   modal.classList.remove('on');
   document.documentElement.classList.remove('lock');
   mBody.querySelectorAll('audio,video').forEach(m => m.pause());
@@ -963,7 +989,62 @@ function cerrarModal(){
   const fin = () => { modal.hidden = true; };
   reduce ? fin() : setTimeout(fin, 220);
   if (ultimoBoton) ultimoBoton.focus({preventScroll:true});
+  if (lanzar) apagon();
 }
+
+/* ============================================================
+   APAGÓN FINAL (al cerrar el día 24 por primera vez)
+   #apagon al final del enlace lo repite para probarlo
+   ============================================================ */
+const CLAVE_APAGON = 'chachukalendario-apagon-' + ANIO;
+function apagonHecho(){ if (location.hash === '#apagon') return false; try { return localStorage.getItem(CLAVE_APAGON) === '1'; } catch (e) { return false; } }
+const musica = document.getElementById('musica-final');
+function apagon(){
+  try { localStorage.setItem(CLAVE_APAGON, '1'); } catch (e) {}
+  // desbloquear el audio en iOS mientras dura el toque
+  try { musica.volume = 0; const pr = musica.play(); if (pr) pr.then(() => { musica.pause(); musica.currentTime = 0; }).catch(() => {}); } catch (e) {}
+  const capa = document.getElementById('apagon');
+  const bombillas = [...document.querySelectorAll('#lights span')];
+  document.body.classList.add('en-apagon');
+  window.scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'});
+  capa.hidden = false; capa.style.opacity = 0;
+  const orden = bombillas.slice().sort(() => Math.random() - .5);
+  const ultima = orden.pop();
+  const T0 = 700, paso = Math.max(170, 3200 / orden.length);
+  const oscurece = v => { capa.style.opacity = v; };
+  const parpadea = (b, veces, rapido) => {
+    for (let k = 0; k < veces; k++){
+      setTimeout(() => b.classList.add('off'), k * rapido * 2);
+      setTimeout(() => b.classList.remove('off'), k * rapido * 2 + rapido);
+    }
+    return veces * rapido * 2;
+  };
+  orden.forEach((b, i) => {
+    const t = T0 + i * paso + Math.random() * 120;
+    setTimeout(() => {
+      const dur = parpadea(b, 1 + Math.floor(Math.random() * 3), 60 + Math.random() * 60);
+      setTimeout(() => { b.classList.add('off'); oscurece(.85 * (i + 1) / orden.length); }, dur);
+    }, t);
+  });
+  const tUlt = T0 + orden.length * paso + 900;
+  setTimeout(() => {
+    ultima.classList.add('flick');
+    const dur = parpadea(ultima, 6, 110) + 500;
+    setTimeout(() => { parpadea(ultima, 3, 220); }, dur);
+    setTimeout(() => { ultima.classList.add('off'); oscurece(1); }, dur + 1500);
+    setTimeout(() => {
+      try { musica.currentTime = 0; musica.volume = 0; musica.play().catch(() => {});
+        let v = 0; const sube = setInterval(() => { v = Math.min(1, v + .05); musica.volume = v; if (v >= 1) clearInterval(sube); }, 120);
+      } catch (e) {}
+    }, dur + 2300);
+    setTimeout(() => document.getElementById('apagon-card').classList.add('on'), dur + 4300);
+  }, tUlt);
+}
+document.getElementById('apagon-card').addEventListener('click', () => {
+  document.getElementById('apagon-card').classList.remove('on');
+  const w = document.getElementById('apagon-wrapped');
+  setTimeout(() => { w.hidden = false; w.textContent = 'Aquí empezará tu Wrapped…'; }, 900);
+});
 document.getElementById('m-close').addEventListener('click', cerrarModal);
 modal.addEventListener('click', e => { if (e.target === modal) cerrarModal(); });
 document.addEventListener('keydown', e => {
