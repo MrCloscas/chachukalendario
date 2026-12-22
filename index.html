@@ -359,8 +359,7 @@ body.en-apagon.a-oscuras .lights{opacity:0}
 .wz-cine h3{margin:0;max-width:22ch;text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(1.35rem,6vw,2rem);line-height:1.1;text-wrap:balance}
 .wz-cine h3.corto{font-size:clamp(2rem,10vw,3rem)}
 .wz-cine video{display:block;min-height:0;max-width:min(100%,430px);max-height:62dvh;border-radius:20px;border:6px solid var(--paper);background:#000;box-shadow:0 30px 70px -20px #000;animation:pop .6s cubic-bezier(.2,.9,.3,1.15)}
-.wz.cine #wz-son{visibility:hidden}
-.wz.cine #wz-x{z-index:5}
+.wz.cine .wz-cab .wz-btn{z-index:5}
 .wz-negro{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:#000;opacity:0;transition:opacity 2.5s ease}
 .wz-negro.on{opacity:1}
 canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;pointer-events:none}
@@ -1189,7 +1188,8 @@ function prepararWrapped(){
     });
     if (p.video){
       const c = CONTENIDO[p.video.dia], v = document.createElement('video');
-      v.preload = 'auto'; v.playsInline = true; v.setAttribute('playsinline', ''); v.disablePictureInPicture = true;
+      v.preload = 'auto'; v.muted = true; v.defaultMuted = true; v.playsInline = true; /* sin sonido: sigue la canción */
+      v.setAttribute('playsinline', ''); v.disablePictureInPicture = true;
       v.poster = c.poster || ''; v.src = c.video;
       wzVideos[p.video.dia] = v;
     }
@@ -1247,7 +1247,6 @@ wzSig.addEventListener('click', () => {
 function cine(o){
   const v = wzVideos[o.dia], turno = ++wzTurno, titulo = o.titulo || CONTENIDO[o.dia].titulo;
   wzSig.classList.remove('on'); wz.classList.add('cine');
-  cancion.pause();
   wzCine.replaceChildren(el('h3', titulo.length < 20 ? 'corto' : '', titulo), v);
   if (!o.final){
     const b = el('button', 'wz-sig on', o.boton); b.type = 'button';
@@ -1258,7 +1257,7 @@ function cine(o){
   try { v.currentTime = 0; } catch (e) {}
   v.play().catch(() => {});
   v.onpause = () => { if (!v.ended && turno === wzTurno && !document.hidden) v.play().catch(() => {}); };
-  v.onended = () => { if (turno !== wzTurno) return; if (o.final) despedida(); else sonar(); };
+  v.onended = () => { if (turno !== wzTurno) return; if (o.final) despedida(); };
 }
 function cerrarCine(){
   Object.values(wzVideos).forEach(v => { v.onpause = v.onended = null; v.pause(); });
@@ -1274,10 +1273,15 @@ function despedida(){
   const turno = ++wzTurno;
   wzFin.classList.remove('on'); wzNegro.hidden = false;
   void wzNegro.offsetWidth; wzNegro.classList.add('on');
-  cancion.src = AUDIO_FINAL; cancion.load();
+  /* la canción baja con el fundido (en iPhone el volumen no se deja tocar: se para al llegar al negro) */
+  const t0 = performance.now(), baja = setInterval(() => {
+    const k = 1 - (performance.now() - t0) / 2600;
+    if (turno !== wzTurno || k <= 0) clearInterval(baja); else cancion.volume = k;
+  }, 60);
   setTimeout(() => {
     if (turno !== wzTurno) return;
-    cerrarCine();
+    clearInterval(baja); cerrarCine();
+    cancion.pause(); cancion.src = AUDIO_FINAL; cancion.volume = 1;
     cancion.onended = () => wzFin.classList.add('on');
     cancion.play().catch(() => {});
   }, 2800);
@@ -1361,7 +1365,7 @@ wzVelo.addEventListener('click', e => { if (e.target === wzVelo || (wzFicha.clas
 function cerrarWrapped(){
   if (wzElegida) return;
   wzTurno++; cerrarCine(); wzSig.classList.remove('on');
-  cancion.pause(); cancion.onended = null;
+  cancion.pause(); cancion.onended = null; cancion.volume = 1;
   wz.classList.remove('on');
   const capa = document.getElementById('apagon');
   capa.hidden = true;
