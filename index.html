@@ -294,11 +294,52 @@ body.en-apagon .lights{position:relative;z-index:960}
 .apagon-card::before{content:"";position:absolute;inset:8px;border-radius:17px;border:1px solid rgba(255,248,225,.7)}
 .apagon-card .wr-tit{font-size:2.2rem}
 .apagon{align-content:center;gap:22px}
-.apagon-card.arriba{transform:scale(.8);transition:transform .8s ease}
-.apagon-wrapped{display:grid;gap:12px;justify-items:center;width:min(100%,380px);animation:pop .8s ease}
-.apagon-dale{margin:0;color:#f6ecd9;font-family:var(--hand);font-size:1.7rem;text-align:center}
-.apagon-spotify{width:100%;height:152px;border:0;border-radius:14px;background:#111}
-.apagon-wrapped[hidden]{display:none}
+.apagon-card.fuera{opacity:0;transform:scale(1.5);transition:opacity .5s ease, transform .6s ease;pointer-events:none}
+/* Wrapped: mosaico de los 24 días */
+.wz{position:fixed;inset:0;z-index:955;display:flex;flex-direction:column;gap:12px;overflow:hidden;color:#fff7e8;background:#120d0b;
+  padding:calc(12px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));opacity:0;transition:opacity .5s ease}
+.wz[hidden],.wz-velo[hidden]{display:none}
+.wz.on{opacity:1}
+.wz::before{content:"";position:absolute;inset:-30%;pointer-events:none;animation:wzfondo 16s ease-in-out infinite alternate;
+  background:radial-gradient(38% 30% at 25% 28%,rgba(198,47,60,.6),transparent 70%),radial-gradient(40% 32% at 78% 72%,rgba(31,107,74,.7),transparent 70%),radial-gradient(26% 20% at 72% 24%,rgba(233,178,76,.35),transparent 70%)}
+@keyframes wzfondo{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(14deg) scale(1.15)}}
+.wz-cab{position:relative;display:flex;align-items:center;gap:12px;width:100%;max-width:1000px;margin:0 auto}
+.wz-cab div{flex:1;min-width:0;text-align:center}
+.wz-cab h2{margin:0;font-family:var(--display);font-weight:800;font-size:clamp(1.45rem,6.6vw,2.2rem);line-height:1.05}
+.wz-cab p{margin:2px 0 0;font-size:.85rem;opacity:.8}
+.wz-btn{flex:none;width:44px;height:44px;border-radius:50%;border:0;padding:0;display:grid;place-items:center;cursor:pointer;background:rgba(255,247,232,.14);color:#fff7e8}
+.wz-btn svg{width:20px;height:20px}
+.wz-eq{display:flex;align-items:flex-end;gap:3px;height:18px}
+.wz-eq i{width:4px;height:100%;border-radius:2px;background:var(--gold);transform-origin:bottom;transform:scaleY(.2)}
+.wz-btn.suena .wz-eq i{animation:wzeq .7s ease-in-out infinite alternate}
+.wz-eq i:nth-child(2){animation-delay:-.45s!important}.wz-eq i:nth-child(3){animation-delay:-.2s!important}
+@keyframes wzeq{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.wz-grid{position:relative;flex:1;min-height:0;width:100%;max-width:1000px;margin:0 auto;display:grid;gap:12px 10px;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(6,minmax(0,1fr))}
+.wz-dia{position:relative;min-width:0;min-height:0;border:0;padding:0;background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wz-dia:active{transform:scale(.95)}
+.wz-dia:focus-visible,.wz-btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:12px}
+/* La lámina mide el triple y se reduce: así se ve nítida cuando pasa en grande */
+.wz-lam{position:absolute;left:0;top:0;width:300%;height:300%;transform:scale(.33333);transform-origin:0 0;container-type:size;display:block}
+.wz-cara{position:absolute;inset:0;overflow:hidden;border-radius:9cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5cqw;padding:9cqw 7cqw;text-align:center;
+  background:var(--f);color:var(--t);box-shadow:0 5cqw 12cqw -5cqw rgba(0,0,0,.7)}
+.wz-cara img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wz-cara svg{flex:none;width:42cqw;height:42cqw;max-height:46cqh}
+.wz-cara .play{position:absolute;width:30cqw;height:30cqw;padding:6cqw;border-radius:50%;background:rgba(18,13,11,.6);color:#fff7e8}
+.wz-tit{font-family:var(--display);font-weight:800;font-size:12.5cqw;line-height:1.08;text-wrap:balance;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.wz-cara.carta .wz-tit{font-family:var(--hand);font-weight:600;font-size:17cqw;line-height:1;-webkit-line-clamp:4}
+.wz-cara .vinyl{width:52cqw;height:52cqw}
+.wz-onda{flex:none;display:flex;align-items:center;gap:2.4cqw;height:36cqh}
+.wz-onda i{width:4cqw;border-radius:2cqw;background:currentColor}
+.wz-num{position:absolute;left:-6cqw;top:-6cqw;min-width:32cqw;height:32cqw;padding:0 5cqw;border-radius:16cqw;display:grid;place-items:center;background:var(--gold);color:#2b1b15;
+  font:800 19cqw/1 var(--display);font-variant-numeric:lining-nums tabular-nums;box-shadow:0 2cqw 5cqw rgba(0,0,0,.45)}
+.wz-velo{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));background:rgba(12,8,6,.78);cursor:pointer}
+.wz-ficha{width:min(100%,430px);max-height:80dvh;overflow:auto;overscroll-behavior:contain;border-radius:24px;padding:18px;display:grid;gap:14px;background:var(--paper);color:var(--ink);cursor:default;transform-origin:50% 50%;box-shadow:0 30px 70px -20px #000}
+.wz-ficha:focus{outline:none}
+.wz-ficha h3{margin:0;font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1.12;color:var(--green-deep);text-wrap:balance}
+.wz-ficha .fecha b{font-size:2.2rem}
+.wz-cuerpo{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.wz-cuerpo .media img,.wz-cuerpo .media video{max-height:58dvh}
+@media (min-width:720px) and (min-aspect-ratio:1/1){.wz-grid{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:18px}}
 canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;pointer-events:none}
 
 @media (min-width:720px){
@@ -349,7 +390,7 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
 
   <ol class="grid" id="grid" aria-label="Paquetes del calendario"></ol>
 
-  <a class="wrapped" id="wrapped" href="wrapped.html" aria-disabled="true">
+  <a class="wrapped" id="wrapped" href="#" role="button" aria-disabled="true">
     <span class="wr-brillo" aria-hidden="true"></span>
     <span class="wr-top">Chachukalendario · 24 días</span>
     <span class="wr-tit">Tu Wrapped navideño de 2026</span>
@@ -383,7 +424,16 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
     <span class="wr-tit">Tu Wrapped navideño de 2026</span>
     <span class="wr-pie">Toca para empezar ✨</span>
   </button>
-  <div class="apagon-wrapped" id="apagon-wrapped" hidden></div>
+</div>
+
+<div class="wz" id="wz" role="dialog" aria-modal="true" aria-labelledby="wz-h" hidden>
+  <div class="wz-cab">
+    <button class="wz-btn" id="wz-son" type="button" aria-label="Pausar la canción"><span class="wz-eq" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    <div><h2 id="wz-h">Nuestros 24 días</h2><p>Toca uno para verlo de cerca</p></div>
+    <button class="wz-btn" id="wz-x" type="button" aria-label="Volver al calendario"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="wz-grid" id="wz-grid"></div>
+  <div class="wz-velo" id="wz-velo" hidden><div class="wz-ficha" id="wz-ficha" role="dialog" aria-modal="true" tabindex="-1"></div></div>
 </div>
 <audio id="voz-final" src="audios/final-mezcla.mp3" preload="none"></audio>
 <canvas id="confetti" aria-hidden="true"></canvas>
@@ -464,7 +514,7 @@ const TITULOS = {vale:'Un vale para ti', cancion:'Una canción para ti', pista:'
    ============================================================ */
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function diaActual(){
-  if (location.hash === '#apagon') return 25;
+  if (location.hash === '#apagon' || location.hash === '#wrapped') return 25;
   const m = location.hash.match(/^#dia-(\d{1,2})$/);
   if (m) return parseInt(m[1], 10);
   const n = new Date();
@@ -474,7 +524,7 @@ function diaActual(){
 /* El 24 es el regalo grande: se abre el 25 de diciembre a las 00:01 */
 function abierta(d, hoy){
   if (d !== 24) return d <= hoy;
-  if (/^#dia-\d+$/.test(location.hash) || location.hash === '#apagon') return hoy >= 25;
+  if (/^#dia-\d+$/.test(location.hash) || location.hash === '#apagon' || location.hash === '#wrapped') return hoy >= 25;
   return new Date() >= new Date(ANIO, 11, 25, 0, 1);
 }
 function fechaLarga(d){
@@ -902,7 +952,16 @@ function abrirModal(d, boton){
   document.getElementById('m-title').textContent = c.titulo || TITULOS[tipo];
   document.getElementById('m-chip').replaceChildren(svgIcon(tipo), document.createTextNode(etiqueta));
   mBody.replaceChildren();
+  montarDia(c, d, tipo, mBody);
 
+  modal.hidden = false;
+  document.documentElement.classList.add('lock');
+  sheet.scrollTop = 0;
+  requestAnimationFrame(() => modal.classList.add('on'));
+  document.getElementById('m-close').focus({preventScroll:true});
+}
+/* Pinta en 'mBody' lo que tiene un día (lo usan la ventana del día y el Wrapped) */
+function montarDia(c, d, tipo, mBody){
   if (c.imagen){
     const m = el('div', 'media');
     const img = document.createElement('img');
@@ -975,12 +1034,6 @@ function abrirModal(d, boton){
     v.appendChild(el('p', null, 'Tu sorpresa de hoy está de camino.'));
     mBody.appendChild(v);
   }
-
-  modal.hidden = false;
-  document.documentElement.classList.add('lock');
-  sheet.scrollTop = 0;
-  requestAnimationFrame(() => modal.classList.add('on'));
-  document.getElementById('m-close').focus({preventScroll:true});
 }
 let diaAbierto = 0;
 function cerrarModal(){
@@ -1002,14 +1055,13 @@ function cerrarModal(){
    ============================================================ */
 const CLAVE_APAGON = 'chachukalendario-apagon-' + ANIO;
 function apagonHecho(){ if (location.hash === '#apagon') return false; try { return localStorage.getItem(CLAVE_APAGON) === '1'; } catch (e) { return false; } }
-/* Pega aquí el id de la canción de Spotify (open.spotify.com/track/ESTE_ID) */
-const CANCION_FINAL = '';
 function apagon(){
   try { localStorage.setItem(CLAVE_APAGON, '1'); } catch (e) {}
   const capa = document.getElementById('apagon');
   /* pesa 25 MB: se empieza a cargar aquí y no al abrir la página */
   const voz = document.getElementById('voz-final');
   voz.preload = 'auto'; voz.load();
+  prepararWrapped();
   const bombillas = [...document.querySelectorAll('#lights span')];
   document.body.classList.add('en-apagon');
   window.scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'});
@@ -1043,25 +1095,189 @@ function apagon(){
   }, tUlt);
 }
 document.getElementById('apagon-card').addEventListener('click', () => {
-  const card = document.getElementById('apagon-card');
-  if (card.classList.contains('arriba')) return;
-  card.classList.add('arriba');
-  const w = document.getElementById('apagon-wrapped');
-  w.replaceChildren();
-  const voz = document.getElementById('voz-final');
-  try { voz.currentTime = 0; voz.volume = 1; voz.play().catch(() => {}); } catch (e) {}
-  if (CANCION_FINAL){
-    const f = document.createElement('iframe');
-    f.className = 'apagon-spotify';
-    f.src = 'https://open.spotify.com/embed/track/' + CANCION_FINAL + '?utm_source=generator&theme=0';
-    f.allow = 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture';
-    f.loading = 'lazy'; f.title = 'Nuestra canción';
-    w.append(el('p', 'apagon-dale', 'Dale al play y sube el volumen ❤️'), f);
-  } else {
-    w.append(el('p', 'apagon-dale', 'Aquí sonará nuestra canción…'));
-  }
-  setTimeout(() => { w.hidden = false; }, 700);
+  document.getElementById('apagon-card').classList.add('fuera');
+  abrirWrapped();
 });
+
+/* ============================================================
+   WRAPPED: pasan los 24 regalos en grande y se colocan en un mosaico.
+   Se alimenta solo de CONTENIDO. #wrapped al final del enlace va directo a la tarjeta.
+   ============================================================ */
+const wz = document.getElementById('wz'), wzGrid = document.getElementById('wz-grid');
+const wzVelo = document.getElementById('wz-velo'), wzFicha = document.getElementById('wz-ficha');
+const cancion = document.getElementById('voz-final');
+let wzAnims = [], wzElegida = null, wzCerrando = false, wzCallada = false;
+
+function laminaDia(d){
+  const c = CONTENIDO[d] || {}, tipo = tipoDe(c)[0];
+  const lam = el('span', 'wz-lam'), cara = el('span', 'wz-cara');
+  const [f, t] = [['#c62f3c','#fff4e2'], ['#1f6b4a','#fff4e2'], ['#fff4e2','#8f1f2b'], ['#e9b24c','#3a2208']][d === 24 ? 3 : (d * 3 + (d >> 2)) % 4];
+  cara.style.setProperty('--f', f); cara.style.setProperty('--t', t);
+  const foto = c.imagen || (c.album && c.album[0]) || c.poster || (c.puzle && c.puzle.imagen);
+  if (foto){
+    const i = document.createElement('img'); i.src = foto; i.alt = '';
+    i.style.objectPosition = {14:'50% 85%', 16:'50% 15%', 21:'0% 50%'}[d] || ''; /* encuadre de la miniatura */
+    cara.appendChild(i);
+    if (c.video){ const p = svgIcon('play'); p.classList.add('play'); cara.appendChild(p); }
+  } else {
+    if (c.cancion || c.playlist) cara.appendChild(el('span', 'vinyl'));
+    else if (c.audio){
+      const o = el('span', 'wz-onda');
+      [35,60,90,50,100,70,40,80,30].forEach(h => { const b = el('i'); b.style.height = h + '%'; o.appendChild(b); });
+      cara.appendChild(o);
+    }
+    else if (c.rasca){ const w = el('span'); w.innerHTML = iconoRasca('burger', 'currentColor', 1.6); cara.appendChild(w.firstChild); }
+    else if (tipo !== 'carta') cara.appendChild(svgIcon(c.valeIcono || tipo));
+    else cara.classList.add('carta');
+    cara.appendChild(el('span', 'wz-tit', c.titulo || 'Sorpresa'));
+  }
+  lam.append(cara, el('span', 'wz-num', d));
+  return lam;
+}
+function prepararWrapped(){
+  if (wzGrid.children.length) return;
+  for (let d = 1; d <= 24; d++){
+    const b = el('button', 'wz-dia'); b.type = 'button';
+    b.setAttribute('aria-label', 'Día ' + d + ': ' + ((CONTENIDO[d] || {}).titulo || 'Sorpresa'));
+    b.appendChild(laminaDia(d));
+    b.addEventListener('click', e => { e.stopPropagation(); if (wzAnims.length) saltarDesfile(); else acercar(d, b); });
+    wzGrid.appendChild(b);
+  }
+}
+function sonar(){ if (!wzCallada && !wz.hidden) cancion.play().catch(() => {}); }
+const wzSon = document.getElementById('wz-son');
+['play', 'pause'].forEach(ev => cancion.addEventListener(ev, () => {
+  wzSon.classList.toggle('suena', !cancion.paused);
+  wzSon.setAttribute('aria-label', cancion.paused ? 'Poner la canción' : 'Pausar la canción');
+}));
+wzSon.addEventListener('click', e => { e.stopPropagation(); wzCallada = !cancion.paused; if (wzCallada) cancion.pause(); else sonar(); });
+
+function abrirWrapped(){
+  prepararWrapped();
+  mBody.replaceChildren();
+  wz.hidden = false; wzCallada = false;
+  try { cancion.currentTime = 0; } catch (e) {}
+  sonar();
+  document.documentElement.classList.add('lock');
+  document.body.classList.remove('en-apagon');
+  void wz.offsetWidth; wz.classList.add('on');
+  document.getElementById('wz-x').focus({preventScroll:true});
+  desfile();
+}
+/* Cada regalo aparece en grande en el centro y vuela a su hueco. Un toque lo salta. */
+function desfile(){
+  if (reduce || !wzGrid.animate) return;
+  const W = innerWidth, H = innerHeight;
+  wzAnims = [...wzGrid.children].map((b, i) => {
+    const r = b.getBoundingClientRect(), lam = b.firstChild;
+    const g = Math.min(1.05, (W * .8) / (r.width * 3), (H * .62) / (r.height * 3));
+    const x = W / 2 - r.left - r.width * 3 * g / 2, y = H / 2 - r.top - r.height * 3 * g / 2;
+    const giro = (i % 2 ? 1 : -1) * (2 + i % 3);
+    const en = (k, dy) => 'translate(' + x + 'px,' + (y + dy) + 'px) scale(' + g * k + ') rotate(' + giro + 'deg)';
+    b.style.zIndex = 50 - i;
+    return lam.animate([
+      {opacity:0, transform:en(.9, 60), easing:'cubic-bezier(.2,.9,.3,1)'},
+      {opacity:1, transform:en(1, 0), offset:.24},
+      {opacity:1, transform:en(1, 0), offset:.55, easing:'cubic-bezier(.6,0,.2,1)'},
+      {opacity:1, transform:'translate(0,0) scale(.33333) rotate(0deg)'}
+    ], {duration:1500, delay:500 + i * 620, fill:'backwards'});
+  });
+  const estas = wzAnims;
+  Promise.all(estas.map(a => a.finished)).then(() => { if (wzAnims === estas) finDesfile(); }).catch(() => {});
+}
+function finDesfile(){ wzAnims = []; [...wzGrid.children].forEach(b => { b.style.zIndex = ''; }); }
+function saltarDesfile(){ const l = wzAnims; finDesfile(); l.forEach(a => a.finish()); }
+wz.addEventListener('click', e => { if (wzAnims.length && !e.target.closest('.wz-btn')) saltarDesfile(); });
+
+function desdeHueco(){
+  const o = wzElegida.getBoundingClientRect(), f = wzFicha.getBoundingClientRect();
+  return 'translate(' + (o.left + o.width / 2 - f.left - f.width / 2) + 'px,' + (o.top + o.height / 2 - f.top - f.height / 2) + 'px) scale(' + Math.min(o.width / f.width, o.height / f.height) + ')';
+}
+function acercar(d, b){
+  if (wzElegida) return;
+  const c = CONTENIDO[d] || {};
+  wzElegida = b;
+  const cab = el('div'), fecha = el('p', 'fecha');
+  fecha.append(el('b', null, d), 'de diciembre');
+  cab.append(fecha, el('h3', null, c.titulo || 'Tu sorpresa'));
+  const cuerpo = el('div', 'wz-cuerpo');
+  /* los juegos se enseñan ya resueltos */
+  let v = c;
+  if (c.puzle) v = {imagen:c.puzle.imagen, mensaje:c.puzle.final};
+  else if (c.rasca) v = {vale:c.rasca.vale};
+  if (c.quiz){
+    const u = c.quiz.find(q => q.revela);
+    if (u){
+      const q = el('div', 'quiz-fin');
+      q.append(svgIcon('heart'), el('p', 'quiz-fin-p', u.p), el('b', null, u.revela), el('span', 'quiz-firma', u.firma || ''));
+      cuerpo.appendChild(q);
+    }
+  } else if (d !== 24 || tipoDe(v)[0] !== 'regalo') montarDia(v, d, tipoDe(v)[0], cuerpo);
+  /* si se escucha un audio o un vídeo, la canción espera */
+  const medios = [...cuerpo.querySelectorAll('video')];
+  cuerpo.querySelectorAll('.player').forEach(p => { if (p._audio) medios.push(p._audio); });
+  medios.forEach(m => {
+    m.addEventListener('play', () => cancion.pause());
+    m.addEventListener('pause', () => setTimeout(() => { if (m.paused && !m.seeking) sonar(); }, 400));
+  });
+  wzFicha._medios = medios;
+  wzFicha.setAttribute('aria-label', 'Día ' + d);
+  wzFicha.replaceChildren(...(v.imagen || v.album || v.video ? [cuerpo, cab] : [cab, cuerpo]));
+  wzVelo.hidden = false; wzFicha.scrollTop = 0;
+  wzFicha.focus({preventScroll:true});
+  if (!reduce && wzFicha.animate){
+    wzVelo.animate([{backgroundColor:'rgba(12,8,6,0)'}, {backgroundColor:'rgba(12,8,6,.78)'}], {duration:350});
+    wzFicha.animate([{transform:desdeHueco(), opacity:.3}, {opacity:1, offset:.4}, {transform:'none', opacity:1}], {duration:420, easing:'cubic-bezier(.2,.9,.3,1.05)'});
+  }
+  b.style.visibility = 'hidden';
+}
+function alejar(){
+  if (!wzElegida || wzCerrando) return;
+  wzCerrando = true;
+  (wzFicha._medios || []).forEach(m => m.pause());
+  const fin = () => {
+    wzVelo.hidden = true; wzFicha.replaceChildren();
+    wzElegida.style.visibility = ''; wzElegida.focus({preventScroll:true});
+    wzElegida = null; wzCerrando = false;
+  };
+  if (reduce || !wzFicha.animate) return fin();
+  wzVelo.animate([{backgroundColor:'rgba(12,8,6,.78)'}, {backgroundColor:'rgba(12,8,6,0)'}], {duration:320, fill:'forwards'}).finished.then(a => a.cancel()).catch(() => {});
+  const an = wzFicha.animate([{transform:'none', opacity:1}, {opacity:1, offset:.6}, {transform:desdeHueco(), opacity:.2}], {duration:320, easing:'cubic-bezier(.5,0,.3,1)', fill:'forwards'});
+  an.finished.then(() => { fin(); an.cancel(); }).catch(fin);
+}
+wzVelo.addEventListener('click', e => { e.stopPropagation(); if (e.target === wzVelo) alejar(); });
+
+function cerrarWrapped(){
+  if (wzElegida) return;
+  wzAnims.forEach(a => a.cancel()); finDesfile();
+  cancion.pause();
+  wz.classList.remove('on');
+  const capa = document.getElementById('apagon');
+  capa.hidden = true;
+  document.getElementById('apagon-card').classList.remove('on', 'fuera');
+  document.querySelectorAll('#lights span').forEach(b => b.classList.remove('off', 'flick'));
+  document.documentElement.classList.remove('lock');
+  reduce ? wz.hidden = true : setTimeout(() => { wz.hidden = true; }, 500);
+}
+document.getElementById('wz-x').addEventListener('click', e => { e.stopPropagation(); cerrarWrapped(); });
+document.addEventListener('keydown', e => {
+  if (wz.hidden) return;
+  if (e.key === 'Escape'){ wzElegida ? alejar() : cerrarWrapped(); return; }
+  if (e.key === 'Tab'){
+    const f = [...(wzElegida ? wzFicha : wz).querySelectorAll('button:not(:disabled), video[controls], a[href], .p-wave, .album-pista')];
+    if (!f.length){ e.preventDefault(); return; }
+    const i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0){ e.preventDefault(); f[f.length - 1].focus(); }
+    else if (!e.shiftKey && i === f.length - 1){ e.preventDefault(); f[0].focus(); }
+  }
+});
+if (location.hash === '#wrapped'){
+  const capa = document.getElementById('apagon');
+  cancion.preload = 'auto';
+  prepararWrapped();
+  capa.hidden = false; capa.style.opacity = 1;
+  document.getElementById('apagon-card').classList.add('on');
+}
 document.getElementById('m-close').addEventListener('click', cerrarModal);
 modal.addEventListener('click', e => { if (e.target === modal) cerrarModal(); });
 document.addEventListener('keydown', e => {
@@ -1133,7 +1349,9 @@ function paso(){
    ARRANQUE
    ============================================================ */
 document.getElementById('wrapped').addEventListener('click', e => {
-  if (document.getElementById('wrapped').getAttribute('aria-disabled') === 'true'){ e.preventDefault(); aviso('Paciencia, gordi: tu Wrapped llega el 25 de diciembre a las 00:01.'); }
+  e.preventDefault();
+  if (document.getElementById('wrapped').getAttribute('aria-disabled') === 'true') aviso('Paciencia, gordi: tu Wrapped llega el 25 de diciembre a las 00:01.');
+  else abrirWrapped();
 });
 refrescar();
 window.addEventListener('hashchange', refrescar);
