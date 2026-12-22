@@ -385,7 +385,7 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
   </button>
   <div class="apagon-wrapped" id="apagon-wrapped" hidden></div>
 </div>
-<audio id="voz-final" src="audios/final-voz.mp3" preload="auto"></audio>
+<audio id="voz-final" src="audios/final-mezcla.mp3" preload="none"></audio>
 <canvas id="confetti" aria-hidden="true"></canvas>
 
 <script>
@@ -1007,6 +1007,9 @@ const CANCION_FINAL = '';
 function apagon(){
   try { localStorage.setItem(CLAVE_APAGON, '1'); } catch (e) {}
   const capa = document.getElementById('apagon');
+  /* pesa 25 MB: se empieza a cargar aquí y no al abrir la página */
+  const voz = document.getElementById('voz-final');
+  voz.preload = 'auto'; voz.load();
   const bombillas = [...document.querySelectorAll('#lights span')];
   document.body.classList.add('en-apagon');
   window.scrollTo({top: 0, behavior: reduce ? 'auto' : 'smooth'});
