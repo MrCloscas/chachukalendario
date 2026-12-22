@@ -337,6 +337,13 @@ body.en-apagon.a-oscuras .lights{opacity:0}
 .wz-velo{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));background:rgba(12,8,6,.78);cursor:pointer}
 .wz-ficha{width:min(100%,430px);max-height:80dvh;overflow:auto;overscroll-behavior:contain;border-radius:24px;padding:18px;display:grid;gap:14px;background:var(--paper);color:var(--ink);cursor:default;transform-origin:50% 50%;box-shadow:0 30px 70px -20px #000}
 .wz-ficha:focus{outline:none}
+/* foto suelta (o carrete), sin tarjeta alrededor */
+.wz-ficha.foto{width:auto;max-width:100%;max-height:none;overflow:visible;padding:0;border-radius:0;background:none;box-shadow:none;cursor:pointer}
+.wz-foto{display:block;height:auto;border:6px solid var(--paper);border-radius:20px;background:var(--paper);box-shadow:0 30px 70px -20px #000;cursor:default}
+.wz-ficha.foto .album{width:min(calc(100vw - 36px),430px,calc(100dvh - 210px))}
+.wz-ficha.foto .album-pag img{cursor:grab}
+.wz-ficha.foto .album-dots i{background:rgba(255,247,232,.35)}
+.wz-ficha.foto .album-dots i.on{background:var(--gold)}
 .wz-ficha h3{margin:0;font-family:var(--display);font-weight:800;font-size:1.5rem;line-height:1.12;color:var(--green-deep);text-wrap:balance}
 .wz-ficha .fecha b{font-size:2.2rem}
 .wz-cuerpo{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
@@ -1283,7 +1290,7 @@ wzNegro.addEventListener('click', e => {
 
 function desdeHueco(){
   const o = wzElegida.getBoundingClientRect(), f = wzFicha.getBoundingClientRect();
-  return 'translate(' + (o.left + o.width / 2 - f.left - f.width / 2) + 'px,' + (o.top + o.height / 2 - f.top - f.height / 2) + 'px) scale(' + Math.min(o.width / f.width, o.height / f.height) + ')';
+  return 'translate(' + (o.left + o.width / 2 - f.left - f.width / 2) + 'px,' + (o.top + o.height / 2 - f.top - f.height / 2) + 'px) scale(' + Math.min(o.width / f.width, o.height / f.height) + ') rotate(' + wzElegida.style.getPropertyValue('--g') + ')';
 }
 function acercar(d, b){
   if (wzElegida) return;
@@ -1314,7 +1321,19 @@ function acercar(d, b){
   });
   wzFicha._medios = medios;
   wzFicha.setAttribute('aria-label', 'Día ' + d);
-  wzFicha.replaceChildren(...(v.imagen || v.album || v.video ? [cuerpo, cab] : [cab, cuerpo]));
+  const esFoto = !!(c.imagen || c.album) && !c.mensaje;
+  wzFicha.classList.toggle('foto', esFoto);
+  if (esFoto){
+    wzFicha.setAttribute('aria-label', 'Día ' + d + ': ' + (c.titulo || 'Foto'));
+    if (c.album) wzFicha.replaceChildren(album(c.album, d));
+    else {
+      const mini = b.querySelector('img'), img = document.createElement('img');
+      const w = mini.naturalWidth || 1, h = mini.naturalHeight || 1;
+      img.className = 'wz-foto'; img.src = c.imagen; img.alt = c.titulo || 'Foto del día ' + d; img.width = w; img.height = h;
+      img.style.width = 'min(calc(100vw - 36px), 640px, calc((100dvh - 110px) * ' + (w / h).toFixed(4) + '))';
+      wzFicha.replaceChildren(img);
+    }
+  } else wzFicha.replaceChildren(...(v.imagen || v.album || v.video ? [cuerpo, cab] : [cab, cuerpo]));
   wzVelo.hidden = false; wzFicha.scrollTop = 0;
   wzFicha.focus({preventScroll:true});
   if (!reduce && wzFicha.animate){
@@ -1337,7 +1356,7 @@ function alejar(){
   const an = wzFicha.animate([{transform:'none', opacity:1}, {opacity:1, offset:.6}, {transform:desdeHueco(), opacity:.2}], {duration:320, easing:'cubic-bezier(.5,0,.3,1)', fill:'forwards'});
   an.finished.then(() => { fin(); an.cancel(); }).catch(fin);
 }
-wzVelo.addEventListener('click', e => { if (e.target === wzVelo) alejar(); });
+wzVelo.addEventListener('click', e => { if (e.target === wzVelo || (wzFicha.classList.contains('foto') && !e.target.closest('img, button'))) alejar(); });
 
 function cerrarWrapped(){
   if (wzElegida) return;
