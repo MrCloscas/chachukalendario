@@ -1125,7 +1125,7 @@ document.getElementById('apagon-card').addEventListener('click', () => {
 });
 
 /* ============================================================
-   WRAPPED: tres diapositivas con los días colgados, dos vídeos y el audio final.
+   WRAPPED: cuatro diapositivas con los días colgados, dos vídeos y el audio final.
    Cada día se rellena solo desde CONTENIDO. #wrapped al final del enlace va directo a la tarjeta.
    dias: [día, x %, y %, grados]   ancho: [% del ancho, % del alto] como máximo
    video: al pulsar el botón se abre ese día en una ventana (no se puede pausar)
@@ -1136,9 +1136,12 @@ const DIAPOS = [
    boton:'Pero mi favorito es…', video:{dia:5, titulo:'Mi Sexy', boton:'Anda que no hemos tenido…'}},
   {titulo:'Pistas y Regalitos', ancho:[29, 24.5],
    dias:[[2,17,16,-5], [6,51,19,4], [15,84,16,-3], [18,17,51,5], [23,50,52,-6], [8,83,49,4], [12,18,84,-4], [22,50,85,3], [24,83,82,-6]],
-   boton:'Y…'},
-  {titulo:'¡Mucho amor!', ancho:[44, 36],
+   boton:'…'},
+  {titulo:'¡Y mucho amor!', ancho:[44, 36],
    dias:[[4,26,24,-6], [11,75,28,5], [9,26,73,4], [20,75,77,-5]],
+   boton:'Y…'},
+  {titulo:'Y muchas otras sorpresitas', ancho:[45, 34],
+   dias:[[3,27,21,-6], [17,74,50,5], [21,28,79,-4]],
    boton:'Te amo princesa…', video:{dia:16, final:true}}
 ];
 const AUDIO_FINAL = 'audios/dia-13.mp3';
@@ -1234,7 +1237,7 @@ function diapo(n){
     ], {duration:750, delay:350 + i * paso, fill:'backwards'}));
     setTimeout(() => {
       if (turno !== wzTurno) return;
-      wzSig.textContent = p.boton; wzSig.classList.add('on');
+      wzSig.textContent = p.boton; wzSig.setAttribute('aria-label', p.boton === '…' ? 'Siguiente' : p.boton); wzSig.classList.add('on');
     }, reduce ? 0 : 900 + p.dias.length * paso);
   }, hay ? 350 : 0);
 }
