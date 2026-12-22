@@ -361,7 +361,7 @@ body.en-apagon.a-oscuras .lights{opacity:0}
 .wz-cine video{display:block;min-height:0;max-width:min(100%,430px);max-height:62dvh;border-radius:20px;border:6px solid var(--paper);background:#000;box-shadow:0 30px 70px -20px #000;animation:pop .6s cubic-bezier(.2,.9,.3,1.15)}
 .wz.cine .wz-cab .wz-btn{z-index:5}
 .wz-nieve{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
-.wz-negro{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:#000;opacity:0;transition:opacity 4s ease-in-out}
+.wz-negro{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:#000;opacity:0;transition:opacity 6s ease-in-out}
 .wz-negro.on{opacity:1}
 canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;pointer-events:none}
 
@@ -1151,7 +1151,6 @@ const wz = document.getElementById('wz'), wzLona = document.getElementById('wz-l
 const wzCine = document.getElementById('wz-cine'), wzNegro = document.getElementById('wz-negro'), wzFin = document.getElementById('wz-fin');
 const wzVelo = document.getElementById('wz-velo'), wzFicha = document.getElementById('wz-ficha');
 const cancion = document.getElementById('voz-final');
-const CANCION = cancion.getAttribute('src');
 let wzN = 0, wzTurno = 0, wzLaminas = {}, wzVideos = {}, wzElegida = null, wzCerrando = false, wzCallada = false;
 
 function laminaDia(d){
@@ -1203,11 +1202,20 @@ function prepararWrapped(){
 /* Volumen de la canción. El iPhone ignora audio.volume, así que allí pasa por Web Audio.
    Se conecta en el toque de «Te amo princesa…», y solo si el contexto arranca de verdad. */
 let wzCtx = null, wzGain = null;
+/* Ojo: Safari de iPhone devuelve el volumen cambiado y lo deshace un instante después; hay que mirarlo con retraso */
+let volumenFijo = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+(() => { const a = new Audio(); a.volume = .5; setTimeout(() => { if (a.volume > .9) volumenFijo = true; }, 200); })();
+/* El audio final tiene su propio reproductor. El iPhone solo le deja sonar solo si antes se activa en un toque */
+const despide = new Audio(); despide.preload = 'none'; despide.src = AUDIO_FINAL;
+function activarDespide(){
+  despide.preload = 'auto'; despide.muted = true;
+  const listo = () => { despide.pause(); try { despide.currentTime = 0; } catch (e) {} despide.muted = false; };
+  const pr = despide.play(); if (pr) pr.then(listo).catch(() => { despide.muted = false; });
+}
 function prepararVolumen(){
   if (wzGain) { reanudarVolumen(); return; }
-  cancion.volume = .5; const seDeja = cancion.volume < .9; cancion.volume = 1;
   const AC = window.AudioContext || window.webkitAudioContext;
-  if (seDeja || !AC) return;
+  if (!volumenFijo || !AC) return;
   try {
     if (navigator.audioSession) navigator.audioSession.type = 'playback'; /* que suene aunque esté en silencio */
     wzCtx = wzCtx || new AC();
@@ -1309,7 +1317,7 @@ function diapo(n){
 wzSig.addEventListener('click', () => {
   if (!wzSig.classList.contains('on')) return;
   const p = DIAPOS[wzN];
-  if (p.video && p.video.final) prepararVolumen();
+  if (p.video && p.video.final){ prepararVolumen(); activarDespide(); }
   if (p.video) cine(p.video); else diapo(wzN + 1);
 });
 /* Ventana con vídeo: sin controles; solo avanza el botón (o el final del vídeo) */
@@ -1336,30 +1344,30 @@ function cerrarCine(){
 function retomarCine(){ const v = wzCine.querySelector('video'); if (v && !wzCine.hidden && v.paused && !v.ended) v.play().catch(() => {}); }
 wzCine.addEventListener('click', retomarCine);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) retomarCine(); });
-/* Fundido a negro y audio del día 13. Usa el mismo reproductor que la canción:
-   el iPhone solo deja sonar sin tocar a uno que ya se haya activado con un toque */
+/* Fundido a negro: la canción se va apagando despacio y, justo al irse, entra el audio del día 13 */
+const FUNDIDO = 8000;
 function despedida(){
   const turno = ++wzTurno;
   wzFin.classList.remove('on'); wzNegro.hidden = false;
   void wzNegro.offsetWidth; wzNegro.classList.add('on');
-  /* la canción se apaga a la vez que la imagen */
-  const t0 = performance.now(), baja = setInterval(() => {
+  const t0 = performance.now();
+  let entro = false;
+  const baja = setInterval(() => {
     if (turno !== wzTurno) { clearInterval(baja); return; }
-    const k = Math.max(0, 1 - (performance.now() - t0) / 4000);
-    volumen(Math.pow(k, 1.6));
-    if (!k) clearInterval(baja);
-  }, 60);
-  setTimeout(() => {
-    if (turno !== wzTurno) return;
-    clearInterval(baja); cerrarCine();
-    cancion.pause(); cancion.src = AUDIO_FINAL; volumen(1); reanudarVolumen();
-    cancion.onended = () => wzFin.classList.add('on');
-    cancion.play().catch(() => {});
-  }, 4800);
+    const t = performance.now() - t0, k = Math.max(0, 1 - t / FUNDIDO);
+    volumen(k * k);
+    if (!entro && t > FUNDIDO - 1400){
+      entro = true; cerrarCine();
+      despide.muted = false; try { despide.currentTime = 0; } catch (e) {}
+      despide.onended = () => wzFin.classList.add('on');
+      despide.play().catch(() => wzFin.classList.add('on'));
+    }
+    if (!k){ clearInterval(baja); cancion.pause(); }
+  }, 50);
 }
 wzNegro.addEventListener('click', e => {
   if (e.target === wzFin){ cerrarWrapped(); return; }
-  if (wzCine.hidden && cancion.paused && !cancion.ended) cancion.play().catch(() => {});
+  if (wzCine.hidden && despide.paused && !despide.ended) despide.play().catch(() => {});
   wzFin.classList.add('on');
 });
 
@@ -1436,7 +1444,7 @@ wzVelo.addEventListener('click', e => { if (e.target === wzVelo || (wzFicha.clas
 function cerrarWrapped(){
   if (wzElegida) return;
   wzTurno++; cerrarCine(); wzSig.classList.remove('on');
-  cancion.pause(); cancion.onended = null; volumen(1);
+  cancion.pause(); despide.pause(); despide.onended = null; volumen(1);
   wz.classList.remove('on');
   const capa = document.getElementById('apagon');
   capa.hidden = true;
@@ -1445,7 +1453,6 @@ function cerrarWrapped(){
   document.documentElement.classList.remove('lock');
   const fin = () => {
     wz.hidden = true; wzNegro.hidden = true; wzNegro.classList.remove('on');
-    if (cancion.getAttribute('src') !== CANCION) cancion.src = CANCION;
   };
   reduce ? fin() : setTimeout(fin, 500);
 }
