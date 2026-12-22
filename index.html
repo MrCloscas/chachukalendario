@@ -360,7 +360,7 @@ body.en-apagon.a-oscuras .lights{opacity:0}
 .wz-cine h3.corto{font-size:clamp(2rem,10vw,3rem)}
 .wz-cine video{display:block;min-height:0;max-width:min(100%,430px);max-height:62dvh;border-radius:20px;border:6px solid var(--paper);background:#000;box-shadow:0 30px 70px -20px #000;animation:pop .6s cubic-bezier(.2,.9,.3,1.15)}
 .wz.cine .wz-cab .wz-btn{z-index:5}
-.wz-negro{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:#000;opacity:0;transition:opacity 2.5s ease}
+.wz-negro{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:#000;opacity:0;transition:opacity 4s ease-in-out}
 .wz-negro.on{opacity:1}
 canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;pointer-events:none}
 
@@ -1198,6 +1198,33 @@ function prepararWrapped(){
     }
   });
 }
+/* Volumen de la canción. El iPhone ignora audio.volume, así que allí pasa por Web Audio.
+   Se conecta en el toque de «Te amo princesa…», y solo si el contexto arranca de verdad. */
+let wzCtx = null, wzGain = null;
+function prepararVolumen(){
+  if (wzGain) { reanudarVolumen(); return; }
+  cancion.volume = .5; const seDeja = cancion.volume < .9; cancion.volume = 1;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (seDeja || !AC) return;
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = 'playback'; /* que suene aunque esté en silencio */
+    wzCtx = wzCtx || new AC();
+    wzCtx.resume().then(() => {
+      if (wzGain || wzCtx.state !== 'running') return;
+      const g = wzCtx.createGain(); g.connect(wzCtx.destination);
+      wzCtx.createMediaElementSource(cancion).connect(g); wzGain = g;
+    }).catch(() => {});
+  } catch (e) {}
+}
+function reanudarVolumen(){ if (wzGain && wzCtx.state !== 'running') wzCtx.resume().catch(() => {}); }
+function volumen(k){
+  if (!wzGain){ cancion.volume = k; return; }
+  const g = wzGain.gain, t = wzCtx.currentTime;
+  g.cancelScheduledValues(t);
+  if (k === 1) g.setValueAtTime(1, t); else g.setTargetAtTime(k, t, .03);
+}
+document.addEventListener('click', reanudarVolumen);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) reanudarVolumen(); });
 function sonar(){ if (!wzCallada && !wz.hidden) cancion.play().catch(() => {}); }
 const wzSon = document.getElementById('wz-son');
 ['play', 'pause'].forEach(ev => cancion.addEventListener(ev, () => {
@@ -1244,6 +1271,7 @@ function diapo(n){
 wzSig.addEventListener('click', () => {
   if (!wzSig.classList.contains('on')) return;
   const p = DIAPOS[wzN];
+  if (p.video && p.video.final) prepararVolumen();
   if (p.video) cine(p.video); else diapo(wzN + 1);
 });
 /* Ventana con vídeo: sin controles; solo avanza el botón (o el final del vídeo) */
@@ -1276,18 +1304,20 @@ function despedida(){
   const turno = ++wzTurno;
   wzFin.classList.remove('on'); wzNegro.hidden = false;
   void wzNegro.offsetWidth; wzNegro.classList.add('on');
-  /* la canción baja con el fundido (en iPhone el volumen no se deja tocar: se para al llegar al negro) */
+  /* la canción se apaga a la vez que la imagen */
   const t0 = performance.now(), baja = setInterval(() => {
-    const k = 1 - (performance.now() - t0) / 2600;
-    if (turno !== wzTurno || k <= 0) clearInterval(baja); else cancion.volume = k;
+    if (turno !== wzTurno) { clearInterval(baja); return; }
+    const k = Math.max(0, 1 - (performance.now() - t0) / 4000);
+    volumen(Math.pow(k, 1.6));
+    if (!k) clearInterval(baja);
   }, 60);
   setTimeout(() => {
     if (turno !== wzTurno) return;
     clearInterval(baja); cerrarCine();
-    cancion.pause(); cancion.src = AUDIO_FINAL; cancion.volume = 1;
+    cancion.pause(); cancion.src = AUDIO_FINAL; volumen(1); reanudarVolumen();
     cancion.onended = () => wzFin.classList.add('on');
     cancion.play().catch(() => {});
-  }, 2800);
+  }, 4800);
 }
 wzNegro.addEventListener('click', e => {
   if (e.target === wzFin){ cerrarWrapped(); return; }
@@ -1368,7 +1398,7 @@ wzVelo.addEventListener('click', e => { if (e.target === wzVelo || (wzFicha.clas
 function cerrarWrapped(){
   if (wzElegida) return;
   wzTurno++; cerrarCine(); wzSig.classList.remove('on');
-  cancion.pause(); cancion.onended = null; cancion.volume = 1;
+  cancion.pause(); cancion.onended = null; volumen(1);
   wz.classList.remove('on');
   const capa = document.getElementById('apagon');
   capa.hidden = true;
