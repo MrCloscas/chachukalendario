@@ -280,7 +280,7 @@ h1 em{font-style:italic;font-weight:600;color:var(--green)}
 .wr-top{position:relative;font-size:.72rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;opacity:.75}
 .wr-tit{position:relative;font-family:var(--display);font-weight:800;font-size:clamp(1.6rem,7vw,2.1rem);line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
 .wr-pie{position:relative;font-size:.9rem;font-weight:600}
-.wrapped[aria-disabled="true"]{filter:saturate(.75)}
+.wrapped[hidden]{display:none}
 .wrapped:focus-visible{outline:3px solid var(--red);outline-offset:4px}
 .lights span.off{animation:none;opacity:.18;background:#6d625a;box-shadow:none}
 .lights span.flick{animation:none;opacity:1}
@@ -413,11 +413,11 @@ canvas#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1000;point
 
   <ol class="grid" id="grid" aria-label="Paquetes del calendario"></ol>
 
-  <a class="wrapped" id="wrapped" href="#" role="button" aria-disabled="true">
+  <a class="wrapped" id="wrapped" href="#" role="button" hidden>
     <span class="wr-brillo" aria-hidden="true"></span>
     <span class="wr-top">Chachukalendario · 24 días</span>
     <span class="wr-tit">Tu Wrapped de Adviento de 2026</span>
-    <span class="wr-pie" id="wr-pie">Se abre el 25 de diciembre</span>
+    <span class="wr-pie" id="wr-pie">Toca para verlo ✨</span>
   </a>
 
   <p class="foot">Te quiero gordi, feliz Navidad</p>
@@ -582,7 +582,7 @@ function fechaLarga(d){
 const CLAVE = 'chachukalendario-abiertos-' + ANIO;
 let abiertos = new Set();
 /* #reiniciar al final del enlace borra lo abierto en este móvil */
-if (location.hash === '#reiniciar'){ try { localStorage.removeItem(CLAVE); } catch (e) {} history.replaceState(null, '', location.pathname); }
+if (location.hash === '#reiniciar'){ try { localStorage.removeItem(CLAVE); localStorage.removeItem('chachukalendario-apagon-real-' + ANIO); } catch (e) {} history.replaceState(null, '', location.pathname); }
 try { abiertos = new Set(JSON.parse(localStorage.getItem(CLAVE) || '[]')); } catch (e) {}
 function guardar(){ try { localStorage.setItem(CLAVE, JSON.stringify([...abiertos])); } catch (e) {} }
 
@@ -603,11 +603,25 @@ for (let d = 1; d <= 24; d++){
   puertas[d] = b;
 }
 
+/* La tarjeta dorada de la portada no existe hasta que ha pasado el apagón.
+   Con #apagon o #wrapped (pruebas) solo cuenta mientras la página está abierta: no se guarda nada */
+const CLAVE_APAGON = 'chachukalendario-apagon-real-' + ANIO;
+const esPrueba = () => location.hash.length > 1;
+let apagonVisto = false;
+function apagonHecho(){
+  if (apagonVisto) return true;
+  if (esPrueba()) return false;
+  try { return localStorage.getItem(CLAVE_APAGON) === '1'; } catch (e) { return false; }
+}
+function marcarApagon(){
+  apagonVisto = true;
+  if (!esPrueba()) try { localStorage.setItem(CLAVE_APAGON, '1'); } catch (e) {}
+  refrescar();
+}
+
 function refrescar(){
   const hoy = diaActual();
-  const wr = document.getElementById('wrapped'), wrOk = abierta(24, hoy);
-  wr.setAttribute('aria-disabled', wrOk ? 'false' : 'true');
-  document.getElementById('wr-pie').textContent = wrOk ? 'Toca para verlo ✨' : 'Se abre el 25 de diciembre a las 00:01';
+  document.getElementById('wrapped').hidden = !(abierta(24, hoy) && apagonHecho());
   for (let d = 1; d <= 24; d++){
     const b = puertas[d];
     const estado = !abierta(d, hoy) ? 'locked' : (abiertos.has(d) ? 'opened' : 'ready');
@@ -1065,7 +1079,7 @@ function montarDia(c, d, tipo, mBody){
 let diaAbierto = 0;
 function cerrarModal(){
   if (modal.hidden) return;
-  const lanzar = diaAbierto === 24 && abierta(24, diaActual()) && !apagonHecho();
+  const lanzar = diaAbierto === 24 && abierta(24, diaActual()) && (location.hash === '#apagon' || !apagonHecho());
   modal.classList.remove('on');
   document.documentElement.classList.remove('lock');
   mBody.querySelectorAll('audio,video').forEach(m => m.pause());
@@ -1080,10 +1094,7 @@ function cerrarModal(){
    APAGÓN FINAL (al cerrar el día 24 por primera vez)
    #apagon al final del enlace lo repite para probarlo
    ============================================================ */
-const CLAVE_APAGON = 'chachukalendario-apagon-' + ANIO;
-function apagonHecho(){ if (location.hash === '#apagon') return false; try { return localStorage.getItem(CLAVE_APAGON) === '1'; } catch (e) { return false; } }
 function apagon(){
-  try { localStorage.setItem(CLAVE_APAGON, '1'); } catch (e) {}
   const capa = document.getElementById('apagon');
   /* pesa 25 MB: se empieza a cargar aquí y no al abrir la página */
   const voz = document.getElementById('voz-final');
@@ -1118,7 +1129,7 @@ function apagon(){
     setTimeout(() => { parpadea(ultima, 3, 220); }, dur);
     setTimeout(() => { ultima.classList.remove('flick'); ultima.classList.add('off'); oscurece(1); document.body.classList.add('a-oscuras'); }, dur + 1500);
 
-    setTimeout(() => document.getElementById('apagon-card').classList.add('on'), dur + 4300);
+    setTimeout(() => { document.getElementById('apagon-card').classList.add('on'); marcarApagon(); }, dur + 4300);
   }, tUlt);
 }
 document.getElementById('apagon-card').addEventListener('click', () => {
@@ -1502,6 +1513,7 @@ if (location.hash === '#wrapped'){
   prepararWrapped();
   capa.hidden = false; capa.style.opacity = 1;
   document.getElementById('apagon-card').classList.add('on');
+  marcarApagon();
 }
 document.getElementById('m-close').addEventListener('click', cerrarModal);
 modal.addEventListener('click', e => { if (e.target === modal) cerrarModal(); });
@@ -1573,11 +1585,7 @@ function paso(){
 /* ============================================================
    ARRANQUE
    ============================================================ */
-document.getElementById('wrapped').addEventListener('click', e => {
-  e.preventDefault();
-  if (document.getElementById('wrapped').getAttribute('aria-disabled') === 'true') aviso('Paciencia, gordi: tu Wrapped llega el 25 de diciembre a las 00:01.');
-  else abrirWrapped();
-});
+document.getElementById('wrapped').addEventListener('click', e => { e.preventDefault(); abrirWrapped(); });
 refrescar();
 window.addEventListener('hashchange', refrescar);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescar(); });
