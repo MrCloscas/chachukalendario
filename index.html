@@ -1150,10 +1150,10 @@ const DIAPOS = [
   {titulo:'Pistas y Regalitos', ancho:[29, 24.5],
    dias:[[2,17,16,-5], [6,51,19,4], [15,84,16,-3], [18,17,51,5], [23,50,52,-6], [8,83,49,4], [12,18,84,-4], [22,50,85,3], [24,83,82,-6]],
    boton:'…'},
-  {titulo:'¡Y mucho amor!', ancho:[44, 36],
+  {titulo:'¡Mucho amor!', ancho:[44, 36],
    dias:[[4,26,24,-6], [11,75,28,5], [9,26,73,4], [20,75,77,-5]],
    boton:'Y…'},
-  {titulo:'Y muchas otras sorpresitas', ancho:[45, 34],
+  {titulo:'Otras sorpresitas', ancho:[45, 34],
    dias:[[3,27,21,-6], [17,74,50,5], [21,28,79,-4]],
    boton:'Te amo princesa…', video:{dia:16, final:true}}
 ];
@@ -1230,7 +1230,7 @@ function cargarFinal(){
 }
 function sonarFinal(){
   finalEstado = 'suena';
-  clearTimeout(finalBoton); finalBoton = setTimeout(() => wzFin.classList.add('on'), 15000); /* «Volver al calendario» a los 15 s */
+  clearTimeout(finalBoton); finalBoton = setTimeout(() => wzFin.classList.add('on'), 10000); /* «Volver al calendario» a los 10 s */
   const acaba = () => { finalEstado = 'fin'; cancion.pause(); };
   if (wzGain && finalBuffer){
     const f = wzCtx.createBufferSource(); f.buffer = finalBuffer; f.connect(wzCtx.destination);
