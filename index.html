@@ -629,7 +629,7 @@ function marcarApagon(){
 
 /* La casilla del 25 no existe hasta que se cierra la carta del 24 */
 const CLAVE_25 = 'chachukalendario-sale25-' + ANIO;
-let sale25 = false;
+let sale25 = location.hash === '#dia-25'; /* prueba directa del 25 con su apagón */
 if (!esPrueba()) try { sale25 = localStorage.getItem(CLAVE_25) === '1'; } catch (e) {}
 function mostrar25(){
   if (sale25) return;
@@ -1614,7 +1614,7 @@ function paso(){
    ============================================================ */
 document.getElementById('wrapped').addEventListener('click', e => { e.preventDefault(); abrirWrapped(); });
 refrescar();
-window.addEventListener('hashchange', refrescar);
+window.addEventListener('hashchange', () => location.reload());
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refrescar(); });
 setInterval(refrescar, 60000);
 </script>
