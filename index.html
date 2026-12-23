@@ -93,7 +93,16 @@ h1 em{font-style:italic;font-weight:600;color:var(--green)}
 .door[data-state="opened"] .num{box-shadow:none;background:transparent;width:auto;height:auto;color:var(--red)}
 .door.v1[data-state="opened"] .num{color:var(--green)}
 .door[data-state="opened"] .ico{color:var(--gold);opacity:1}
-.door[data-day="24"]{outline:3px solid var(--gold);outline-offset:3px}
+/* 25: dorada, centrada debajo y algo más grande */
+.li-25{grid-column:1/-1;justify-self:center;width:36%;margin-top:14px}
+.li-25[hidden]{display:none}
+.li-25.nace{animation:nace25 .9s cubic-bezier(.2,.9,.3,1.25) .5s backwards}
+@keyframes nace25{from{opacity:0;transform:translateY(-30px) scale(.3) rotate(-14deg)}}
+.door[data-day="25"]{--box:#e2b04a;--ribbon:var(--red);--numc:#8a5a10;font-size:1.3em;box-shadow:0 0 0 3px rgba(255,240,200,.8),0 0 34px rgba(233,178,76,.75)}
+.door[data-day="25"][data-state="locked"]{filter:none;opacity:1}
+.door[data-day="25"][data-state="opened"]{background:#f6dfa4;border:3px dashed #b9842a}
+.door[data-day="25"][data-state="opened"] .num,.door[data-day="25"][data-state="opened"] .ico{color:#8a5a10}
+.door[data-day="25"] .ico{width:22px;height:22px;top:8px;right:8px}
 @media (hover:hover){.door:not([data-state="locked"]):hover{transform:translateY(-3px)}}
 .door:active{transform:scale(.96)}
 .door:focus-visible,.close:focus-visible,.link:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -512,7 +521,8 @@ const CONTENIDO = {
   21:{titulo:'Un puzzle para pasar un ratito de adviento', puzle:{imagen:'fotos/dia-21.jpg', cols:4, filas:3, final:'Muy bien pequeña, así de bien encajan los gordis'}},
   22:{titulo:'¡Rasca y gana!', rasca:{"premios": [{"id": "uber", "e": "burger", "t": "Cena de Uber Eats", "n": 3}, {"id": "dolo", "e": "monte", "t": "Viaje a las Dolomitas", "n": 2}, {"id": "noel", "e": "gorro", "t": "Conocer a Papá Noel", "n": 2}, {"id": "chachuka", "e": "sarten", "t": "Chachuka para cenar", "n": 1}, {"id": "tj", "e": "beso", "t": "Un besito de TJ Shorts", "n": 1}], "figuras": ["arbol", "calcetin", "copo", "vela", "bola", "regalo", "campana", "estrella", "baston"], "gana": "uber", "vale": "Vale por una cena de Uber Eats: eliges tú lo que quieras y invito yo. Canjeable hoy."}},
   23:{titulo:'Maku… ❄️', mensaje:'Es invierno y la pequeña Makuhita tiene frío…', etiqueta:['pista','Una pista']},
-  24:{titulo:'Feliz Navidad'}
+  24:{titulo:'Una carta para ti', mensaje:''}, /* mientras no haya carta, el 24 no se abre */
+  25:{titulo:'Feliz Navidad'}
 };
 
 /* Tipo del día según lo que tenga, para el icono y la etiqueta */
@@ -548,14 +558,11 @@ function diaActual(){
   const hoy = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate());
   return Math.round((hoy - Date.UTC(ANIO, 11, 1)) / 86400000) + 1;
 }
-/* El 24 es el regalo grande: se abre el 25 de diciembre a las 00:01 */
 function abierta(d, hoy){
-  if (d !== 24) return d <= hoy;
-  if (/^#dia-\d+$/.test(location.hash) || location.hash === '#apagon' || location.hash === '#wrapped') return hoy >= 25;
-  return new Date() >= new Date(ANIO, 11, 25, 0, 1);
+  if (d === 24 && !CONTENIDO[24].mensaje) return false;
+  return d <= hoy;
 }
 function fechaLarga(d){
-  if (d === 24) return '25 de diciembre a las 00:01';
   return new Date(ANIO, 11, d).toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'});
 }
 
@@ -582,16 +589,17 @@ function fechaLarga(d){
 const CLAVE = 'chachukalendario-abiertos-' + ANIO;
 let abiertos = new Set();
 /* #reiniciar al final del enlace borra lo abierto en este móvil */
-if (location.hash === '#reiniciar'){ try { localStorage.removeItem(CLAVE); localStorage.removeItem('chachukalendario-apagon-real-' + ANIO); } catch (e) {} history.replaceState(null, '', location.pathname); }
+if (location.hash === '#reiniciar'){ try { localStorage.removeItem(CLAVE); localStorage.removeItem('chachukalendario-apagon-real-' + ANIO); localStorage.removeItem('chachukalendario-sale25-' + ANIO); } catch (e) {} history.replaceState(null, '', location.pathname); }
 try { abiertos = new Set(JSON.parse(localStorage.getItem(CLAVE) || '[]')); } catch (e) {}
-function guardar(){ try { localStorage.setItem(CLAVE, JSON.stringify([...abiertos])); } catch (e) {} }
+function guardar(){ if (location.hash.length > 1) return; try { localStorage.setItem(CLAVE, JSON.stringify([...abiertos])); } catch (e) {} }
 
 const grid = document.getElementById('grid');
 const puertas = [];
 const icono = n => '<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-' + n + '"/></svg>';
 
-for (let d = 1; d <= 24; d++){
+for (let d = 1; d <= 25; d++){
   const li = document.createElement('li');
+  if (d === 25){ li.className = 'li-25'; li.hidden = true; }
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'door v' + ((d * 5) % 3);
@@ -619,10 +627,28 @@ function marcarApagon(){
   refrescar();
 }
 
+/* La casilla del 25 no existe hasta que se cierra la carta del 24 */
+const CLAVE_25 = 'chachukalendario-sale25-' + ANIO;
+let sale25 = false;
+if (!esPrueba()) try { sale25 = localStorage.getItem(CLAVE_25) === '1'; } catch (e) {}
+function mostrar25(){
+  if (sale25) return;
+  sale25 = true;
+  if (!esPrueba()) try { localStorage.setItem(CLAVE_25, '1'); } catch (e) {}
+  refrescar();
+  const li = puertas[25].parentNode;
+  li.classList.add('nace');
+  setTimeout(() => {
+    li.scrollIntoView({block:'center', behavior: reduce ? 'auto' : 'smooth'});
+    setTimeout(() => { const q = puertas[25].getBoundingClientRect(); confeti(q.left + q.width / 2, q.top + q.height / 2, true); }, 650);
+  }, 250);
+}
+
 function refrescar(){
   const hoy = diaActual();
-  document.getElementById('wrapped').hidden = !(abierta(24, hoy) && apagonHecho());
-  for (let d = 1; d <= 24; d++){
+  puertas[25].parentNode.hidden = !sale25;
+  document.getElementById('wrapped').hidden = !(abierta(25, hoy) && apagonHecho());
+  for (let d = 1; d <= 25; d++){
     const b = puertas[d];
     const estado = !abierta(d, hoy) ? 'locked' : (abiertos.has(d) ? 'opened' : 'ready');
     b.dataset.state = estado;
@@ -643,14 +669,14 @@ function refrescar(){
   }
   const txt = document.getElementById('status-text');
   const nAbiertos = [...abiertos].filter(d => abierta(d, hoy)).length;
-  const nDisponibles = [...Array(24).keys()].map(i => i + 1).filter(d => abierta(d, hoy)).length;
+  const nDisponibles = [...Array(25).keys()].map(i => i + 1).filter(d => abierta(d, hoy)).length;
   if (hoy < 1){
     const f = 1 - hoy;
     txt.textContent = f === 1 ? 'El primer paquete se abre mañana.' : 'El primer paquete se abre en ' + f + ' días.';
   } else if (hoy <= 24){
     const p = nDisponibles - nAbiertos;
     txt.textContent = p <= 0
-      ? (hoy === 24 ? 'Hoy es 24. El último regalo se abre a medianoche.' : 'Hoy es ' + hoy + ' de diciembre. Ya lo has abierto todo.')
+      ? (hoy === 24 && sale25 ? 'Hoy es 24. Queda un último regalo: se abre a medianoche.' : 'Hoy es ' + hoy + ' de diciembre. Ya lo has abierto todo.')
       : 'Hoy es ' + hoy + ' de diciembre. Te ' + (p === 1 ? 'espera 1 paquete' : 'esperan ' + p + ' paquetes') + '.';
   } else {
     txt.textContent = 'Feliz Navidad, Eva.';
@@ -1079,7 +1105,7 @@ function montarDia(c, d, tipo, mBody){
 let diaAbierto = 0;
 function cerrarModal(){
   if (modal.hidden) return;
-  const lanzar = diaAbierto === 24 && abierta(24, diaActual()) && (location.hash === '#apagon' || !apagonHecho());
+  const lanzar = diaAbierto === 25 && abierta(25, diaActual()) && (location.hash === '#apagon' || !apagonHecho());
   modal.classList.remove('on');
   document.documentElement.classList.remove('lock');
   mBody.querySelectorAll('audio,video').forEach(m => m.pause());
@@ -1087,11 +1113,12 @@ function cerrarModal(){
   const fin = () => { modal.hidden = true; };
   reduce ? fin() : setTimeout(fin, 220);
   if (ultimoBoton) ultimoBoton.focus({preventScroll:true});
+  if (diaAbierto === 24) mostrar25();
   if (lanzar) apagon();
 }
 
 /* ============================================================
-   APAGÓN FINAL (al cerrar el día 24 por primera vez)
+   APAGÓN FINAL (al cerrar el día 25 por primera vez)
    #apagon al final del enlace lo repite para probarlo
    ============================================================ */
 function apagon(){
