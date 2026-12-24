@@ -522,7 +522,7 @@ const CONTENIDO = {
   22:{titulo:'¡Rasca y gana!', rasca:{"premios": [{"id": "uber", "e": "burger", "t": "Cena de Uber Eats", "n": 3}, {"id": "dolo", "e": "monte", "t": "Viaje a las Dolomitas", "n": 2}, {"id": "noel", "e": "gorro", "t": "Conocer a Papá Noel", "n": 2}, {"id": "chachuka", "e": "sarten", "t": "Chachuka para cenar", "n": 1}, {"id": "tj", "e": "beso", "t": "Un besito de TJ Shorts", "n": 1}], "figuras": ["arbol", "calcetin", "copo", "vela", "bola", "regalo", "campana", "estrella", "baston"], "gana": "uber", "vale": "Vale por una cena de Uber Eats: eliges tú lo que quieras y invito yo. Canjeable hoy."}},
   23:{titulo:'Maku… ❄️', mensaje:'Es invierno y la pequeña Makuhita tiene frío…', etiqueta:['pista','Una pista']},
   24:{titulo:'Feliz Navidad, gordi', mensaje:"Hola, princesa:\n\nHemos llegado al final del Chachukalendario de Adviento… qué penita, la verdad. Cada día, paseando a Musgo por la mañana, o en el trabajo, o mientras te veía dormir una siesta empapando nuestro pequeño sofá de babitas, tenía que pensar en cómo sorprenderte.\n\nEl intentar tener un detalle contigo cada día me ha hecho estar mejor contigo y… conmigo. Me ha ayudado a reflexionar sobre por qué te quiero y cuánto te quiero. Me he sentido realmente bien, no es coña, no sé si alguna vez había tenido esa sensación de no necesitar nada más, por sentir que lo tengo todo.\n\nTe quiero, princesa, eres el amor de mi vida, me quiero casar contigo y cada vez estoy más impaciente. Te estoy muy muy muy agradecido por enseñarme a vivir plenamente, conozco el amor gracias a ti, pequeña, gracias.\n\nFeliz Navidad, gordi."}, /* mientras no haya carta, el 24 no se abre */
-  25:{titulo:'Feliz Navidad'}
+  25:{titulo:'Ya ha llegado Papá Noel', mensaje:"Te quiero, princesa, te mereces que te cuiden, por eso el papito Noel te ha dejado un:\n\nMASAJE FACIAL AYURVEDA en Bella Esencia\n\nTe quiero, gordi, feliz Navidad", enlace:'https://youtu.be/v6GjF5CeZeE', textoEnlace:'Ver el vídeo'}
 };
 
 /* Tipo del día según lo que tenga, para el icono y la etiqueta */
@@ -1093,7 +1093,7 @@ function montarDia(c, d, tipo, mBody){
     a.href = c.enlace; a.target = '_blank'; a.rel = 'noopener';
     a.append(svgIcon('regalo'), document.createTextNode(c.textoEnlace || 'Abrir tu regalo'));
     mBody.appendChild(a);
-    mBody.appendChild(el('p', 'link-url', c.enlace));
+    if (!c.textoEnlace) mBody.appendChild(el('p', 'link-url', c.enlace));
   }
   if (tipo === 'regalo'){
     const v = el('div', 'vacio');
